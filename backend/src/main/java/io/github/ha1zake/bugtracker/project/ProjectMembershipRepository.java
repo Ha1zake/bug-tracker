@@ -27,4 +27,18 @@ where p.id = :projectId and ms.user.email = :email
     @Modifying(flushAutomatically = true, clearAutomatically = true)
     @Query("delete from ProjectMembership ms where ms.project.id = :projectId")
     void deleteAllForProject(@Param("projectId") UUID projectId);
+
+    @Modifying
+    @Query(value = """
+INSERT INTO project_memberships (project_id, user_id, role)
+VALUES(:project_id, :user_id, 'UNASSIGNED')
+ON CONFLICT (project_id, user_id) DO NOTHING""", nativeQuery = true)
+    void addMemberIfAbsent(@Param("projectId") UUID projectId, @Param("user_id") UUID userId);
+
+    @Query("""
+select ms from ProjectMembership ms
+join fetch ms.user
+where ms.project.id = :projectId
+""")
+    List<ProjectMembership> findAllForProject(@Param("projectId") UUID projectId);
 }

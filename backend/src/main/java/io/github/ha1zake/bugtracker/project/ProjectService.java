@@ -2,7 +2,6 @@ package io.github.ha1zake.bugtracker.project;
 
 import io.github.ha1zake.bugtracker.user.UserRepository;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ProblemDetail;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -62,6 +61,49 @@ public class ProjectService {
         projectMembershipRepository.deleteAllForProject(projectId);
         projectRepository.deleteById(projectId);
     }
+    @Transactional(readOnly = true)
+    public UUID getInviteCode(UUID projectId, String email) {
+        return requireManager(projectId, email).getProject().getInviteCode();
+    }
+    @Transactional
+    public ProjectResponse join(UUID inviteCode, String email) {
+        var user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+        var project = projectRepository.findByInviteCode(inviteCode)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Код приглашения не найден"));
+        projectMembershipRepository.addMemberIfAbsent(project.getId(), user.getId());
+        return toResponse(
+                requireMembership(project.getId(), email)
+        );
+
+    }
+    @Transactional(readOnly = true)
+    public List<ProjectMemberResponse> listMembers(UUID projectId, String email) {
+        requireMembership(projectId, email);
+        return projectMembershipRepository.findAllForProject(projectId).stream()
+                .map(this::toMemberResponse)
+                .toList();
+    }
+    @Transactional
+    public ProjectMemberResponse changeMemberRole( UUID projectId, UUID userId, ProjectRole role, String email) {
+        requireMembership(projectId, email);
+        var membership = projectMembershipRepository
+                .findById(new ProjectMembershipId(projectId, userId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не состоит в проекте"));
+        if(role == ProjectRole.MANAGER || membership.getRole() == ProjectRole.MANAGER) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Не удалось сменить руководителя");
+        }
+        membership.setRole(role);
+        return toMemberResponse(membership);
+    }
+    private ProjectMemberResponse toMemberResponse(ProjectMembership membership) {
+        var user = membership.getUser();
+        return new ProjectMemberResponse(
+                user.getId(),
+                user.getDisplayName(),
+                membership.getRole()
+        );
+    }
     private ProjectResponse toResponse(ProjectMembership membership) {
         Project project = membership.getProject();
         return new ProjectResponse(
@@ -82,4 +124,5 @@ public class ProjectService {
         }
         return membership;
     }
+
 }

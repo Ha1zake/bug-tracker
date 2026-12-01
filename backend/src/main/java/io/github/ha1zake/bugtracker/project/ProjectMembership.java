@@ -31,4 +31,10 @@ public class ProjectMembership {
     public ProjectRole getRole() {
         return role;
     }
+    public User getUser() {
+        return user;
+    }
+    public void setRole(ProjectRole role) {
+        this.role = role;
+    }
 }
