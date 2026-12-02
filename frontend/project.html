@@ -43,40 +43,121 @@
                 <span>Обзор проекта</span>
                 <span>·</span>
                 <span>Ваша роль: <strong id="project-role"></strong></span>
+                <span>·</span>
+                <span id="project-members-count"></span>
               </div>
             </div>
           </div>
 
-          <div class="tabs">
-            <span class="tab-item is-active">Обзор</span>
+          <nav class="tabs" aria-label="Разделы проекта">
+            <a id="tab-overview" href="#" class="tab-item is-active">Обзор</a>
+            <a id="tab-tickets" href="#" class="tab-item">Тикеты</a>
+            <a id="tab-members" href="#" class="tab-item">Участники</a>
+          </nav>
+
+          <div class="two-col">
+            <div>
+              <section class="panel">
+                <h2 class="panel-title">О проекте</h2>
+                <p id="project-description" class="project-description-full"></p>
+
+                <div class="info-box">
+                  <div class="info-row">
+                    <span class="info-key">Руководитель</span>
+                    <span id="project-manager-name" class="info-value">—</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Участники</span>
+                    <span id="project-members-box" class="info-value">—</span>
+                  </div>
+                </div>
+
+                <div id="manager-edit-actions" hidden>
+                  <a id="edit-project-link" href="#" class="btn btn--secondary">
+                    Редактировать проект
+                  </a>
+                </div>
+              </section>
+            </div>
+
+            <aside>
+              <section id="invite-code-card" class="panel" hidden>
+                <h2 class="panel-title">Код проекта</h2>
+                <div id="invite-code-value" class="invite-code-box">—</div>
+                <button type="button" id="copy-invite-btn" class="btn btn--secondary btn--full btn--sm">
+                  Копировать код
+                </button>
+                <p id="copy-feedback" class="copy-feedback" hidden>Код скопирован в буфер обмена</p>
+                <p class="helper-text">
+                  Отправьте код коллегам для вступления. Новые участники получают роль «Участник».
+                </p>
+              </section>
+            </aside>
           </div>
+
+          <section class="stats-grid" aria-label="Сводка по тикетам">
+            <div class="stat-card">
+              <span id="stat-total" class="stat-value">0</span>
+              <span class="stat-label">Всего тикетов</span>
+            </div>
+            <div class="stat-card">
+              <span id="stat-new" class="stat-value">0</span>
+              <span class="stat-label">Новые</span>
+            </div>
+            <div class="stat-card">
+              <span id="stat-in-progress" class="stat-value">0</span>
+              <span class="stat-label">В разработке</span>
+            </div>
+            <div class="stat-card">
+              <span id="stat-in-review" class="stat-value">0</span>
+              <span class="stat-label">На проверке</span>
+            </div>
+            <div class="stat-card">
+              <span id="stat-returned" class="stat-value">0</span>
+              <span class="stat-label">Возвращённые</span>
+            </div>
+            <div class="stat-card">
+              <span id="stat-closed" class="stat-value">0</span>
+              <span class="stat-label">Закрытые</span>
+            </div>
+          </section>
 
           <section class="panel">
-            <h2 class="panel-title">О проекте</h2>
-            <p id="project-description" class="project-description-full"></p>
-
-            <div class="info-box">
-              <div class="info-row">
-                <span class="info-key">Идентификатор проекта</span>
-                <span id="project-id" class="info-value"></span>
-              </div>
-              <div class="info-row">
-                <span class="info-key">Ваша роль</span>
-                <span id="project-role-box" class="info-value"></span>
-              </div>
+            <div class="panel-header-row">
+              <h2 class="panel-title">Последние тикеты</h2>
+              <a id="all-tickets-link" href="#" class="text-link">Все тикеты →</a>
             </div>
 
-            <div id="manager-edit-actions" hidden>
-              <a id="edit-project-link" href="#" class="btn btn--secondary">
-                Редактировать проект
+            <div id="recent-tickets-empty" class="empty-state" hidden>
+              <h3 class="empty-state-title">В проекте пока нет тикетов</h3>
+              <p class="empty-state-text">
+                Пригласите команду по коду или опишите первый найденный баг.
+              </p>
+              <a id="create-first-ticket-btn" href="#" class="btn btn--primary" hidden>
+                + Создать баг-тикет
               </a>
+            </div>
+
+            <div id="recent-tickets-wrap" class="table-wrap" hidden>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Название</th>
+                    <th>Приоритет</th>
+                    <th>Статус</th>
+                    <th>Исполнитель</th>
+                    <th>Создан</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-tickets-body"></tbody>
+              </table>
             </div>
           </section>
 
           <section id="manager-danger-zone" class="panel panel--danger" hidden>
             <h2 class="panel-title">Управление проектом</h2>
             <p class="page-subtitle" style="margin-bottom: 16px;">
-              Удаление проекта необратимо. Все связанные данные и доступы участников будут удалены.
+              Удаление проекта необратимо. Все связанные тикеты и доступы участников будут удалены.
             </p>
             <a id="delete-project-link" href="#" class="btn btn--danger-outline">
               Удалить проект

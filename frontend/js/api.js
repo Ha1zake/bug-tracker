@@ -38,7 +38,7 @@ async function parseErrorResponse(response) {
 
   return {
     status: response.status,
-    detail: data?.detail || `Ошибка сервера (HTTP ${response.status})`,
+    detail: data?.detail || data?.message || `Ошибка сервера (HTTP ${response.status})`,
     errors: data?.errors || {},
   };
 }

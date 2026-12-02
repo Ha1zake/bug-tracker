@@ -77,3 +77,71 @@ async function initAppShell({ activeProjectId = null } = {}) {
 
   return { user, projects };
 }
+
+const TICKET_STATUS_LABELS = {
+  NEW: 'Новый',
+  IN_PROGRESS: 'В разработке',
+  IN_REVIEW: 'На проверке',
+  RETURNED: 'Возвращён',
+  CLOSED: 'Закрыт',
+};
+
+const TICKET_PRIORITY_LABELS = {
+  LOW: 'Низкий',
+  MEDIUM: 'Средний',
+  HIGH: 'Высокий',
+  CRITICAL: 'Критический',
+};
+
+function formatStatus(status) {
+  return TICKET_STATUS_LABELS[status] || status;
+}
+
+function formatPriority(priority) {
+  return TICKET_PRIORITY_LABELS[priority] || priority;
+}
+
+function statusBadgeClass(status) {
+  return `status-badge status-badge--${String(status || '').toLowerCase()}`;
+}
+
+function priorityBadgeClass(priority) {
+  return `priority-badge priority-badge--${String(priority || '').toLowerCase()}`;
+}
+
+function formatDateTime(isoString) {
+  if (!isoString) return '—';
+  const date = new Date(isoString);
+  return date.toLocaleString('ru-RU', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function formatShortDate(isoString) {
+  if (!isoString) return '—';
+  const date = new Date(isoString);
+  return date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+function setupProjectTabs(projectId, activeTab) {
+  const encodedId = encodeURIComponent(projectId);
+  const map = {
+    overview: { id: 'tab-overview', href: `project.html?id=${encodedId}` },
+    tickets: { id: 'tab-tickets', href: `tickets.html?projectId=${encodedId}` },
+    members: { id: 'tab-members', href: `members.html?projectId=${encodedId}` },
+  };
+
+  Object.entries(map).forEach(([key, cfg]) => {
+    const el = document.getElementById(cfg.id);
+    if (!el) return;
+    el.href = cfg.href;
+    el.classList.toggle('is-active', key === activeTab);
+  });
+}
