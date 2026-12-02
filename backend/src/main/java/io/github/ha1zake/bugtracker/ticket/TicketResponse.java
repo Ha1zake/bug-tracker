@@ -5,7 +5,7 @@ import java.util.UUID;
 
 public record TicketResponse(
         UUID id,
-        UUID prijectId,
+        UUID projectId,
         UUID authorId,
         String title,
         String description,

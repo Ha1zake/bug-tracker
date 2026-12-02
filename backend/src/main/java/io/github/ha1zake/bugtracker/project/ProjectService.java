@@ -86,7 +86,7 @@ public class ProjectService {
     }
     @Transactional
     public ProjectMemberResponse changeMemberRole( UUID projectId, UUID userId, ProjectRole role, String email) {
-        requireMembership(projectId, email);
+        requireManager(projectId, email);
         var membership = projectMembershipRepository
                 .findById(new ProjectMembershipId(projectId, userId))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не состоит в проекте"));

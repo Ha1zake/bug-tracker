@@ -1,7 +1,6 @@
 package io.github.ha1zake.bugtracker.project;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -43,10 +42,11 @@ public class ProjectController {
         projectService.delete(projectId, principal.getName());
     }
 
+    @GetMapping("/{projectId}/invite-code")
     public Map<String, UUID> getInviteCode(@PathVariable("projectId") UUID projectId, Principal principal) {
         return Map.of("inviteCode", projectService.getInviteCode(projectId, principal.getName()));
     }
-    @PostMapping("/Join")
+    @PostMapping("/join")
     public ProjectResponse join(@Valid @RequestBody JoinProjectRequest request, Principal principal) {
         return projectService.join(request.inviteCode, principal.getName());
     }

@@ -33,7 +33,7 @@ where p.id = :projectId and ms.user.email = :email
 INSERT INTO project_memberships (project_id, user_id, role)
 VALUES(:project_id, :user_id, 'UNASSIGNED')
 ON CONFLICT (project_id, user_id) DO NOTHING""", nativeQuery = true)
-    void addMemberIfAbsent(@Param("projectId") UUID projectId, @Param("user_id") UUID userId);
+    void addMemberIfAbsent(@Param("project_id") UUID projectId, @Param("user_id") UUID userId);
 
     @Query("""
 select ms from ProjectMembership ms
