@@ -51,6 +51,10 @@ public class Ticket {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "assignee_id")
+    private User assignee;
+
     protected Ticket() {}
 
     public Ticket(
@@ -114,5 +118,8 @@ public class Ticket {
     }
     public Instant getCreatedAt() {
         return createdAt;
+    }
+    public User getAssignee() {
+        return assignee;
     }
 }

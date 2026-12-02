@@ -15,6 +15,8 @@ public record TicketResponse(
         String environment,
         TicketPriority priority,
         TicketStatus status,
-        Instant createdAt
+        Instant createdAt,
+        UUID assigneeId
+
 ) {
 }
