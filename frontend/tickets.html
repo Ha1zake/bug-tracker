@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тикеты — Баг-трекер</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a href="home.html" class="sidebar-brand">Баг-трекер</a>
+      <nav class="sidebar-nav" aria-label="Основная навигация">
+        <a href="home.html" class="sidebar-link">Главная</a>
+      </nav>
+      <p class="sidebar-section-title">Мои проекты</p>
+      <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <span id="current-user-name" class="topbar-user"></span>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">
+          Выйти
+        </button>
+      </header>
+
+      <main class="content">
+        <div id="page-error" class="alert alert--error" role="alert" hidden>
+          <span class="alert-title">Не удалось загрузить тикеты</span>
+          <span id="page-error-text"></span>
+        </div>
+
+        <div id="tickets-view" hidden>
+          <p class="breadcrumbs">
+            <a href="home.html">Главная</a> /
+            <a id="breadcrumb-project-link" href="#"></a> /
+            Тикеты
+          </p>
+
+          <div class="page-header">
+            <div>
+              <h1 id="project-name" class="page-title"></h1>
+              <p id="project-meta" class="page-subtitle"></p>
+            </div>
+            <a id="create-ticket-btn" href="#" class="btn btn--primary" hidden>
+              + Создать баг-тикет
+            </a>
+          </div>
+
+          <nav class="tabs" aria-label="Разделы проекта">
+            <a id="tab-overview" href="#" class="tab-item">Обзор</a>
+            <a id="tab-tickets" href="#" class="tab-item is-active">Тикеты</a>
+            <a id="tab-members" href="#" class="tab-item">Участники</a>
+          </nav>
+
+          <section class="stats-grid" aria-label="Статистика тикетов">
+            <div class="stat-card">
+              <span id="stat-total" class="stat-value">0</span>
+              <span class="stat-label">Всего тикетов</span>
+            </div>
+            <div class="stat-card">
+              <span id="stat-new" class="stat-value">0</span>
+              <span class="stat-label">Новые</span>
+            </div>
+            <div class="stat-card">
+              <span id="stat-in-progress" class="stat-value">0</span>
+              <span class="stat-label">В разработке</span>
+            </div>
+            <div class="stat-card">
+              <span id="stat-closed" class="stat-value">0</span>
+              <span class="stat-label">Закрытые</span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2 class="panel-title">Баг-тикеты</h2>
+
+            <div class="filters-bar">
+              <input
+                id="ticket-search"
+                class="form-input form-input--sm"
+                type="search"
+                placeholder="Поиск по названию тикета"
+              />
+              <select id="filter-status" class="form-select form-select--sm" aria-label="Фильтр по статусу">
+                <option value="">Все статусы</option>
+                <option value="NEW">Новый</option>
+                <option value="IN_PROGRESS">В разработке</option>
+                <option value="IN_REVIEW">На проверке</option>
+                <option value="RETURNED">Возвращён</option>
+                <option value="CLOSED">Закрыт</option>
+              </select>
+              <select id="filter-assignee" class="form-select form-select--sm" aria-label="Фильтр по исполнителю">
+                <option value="">Все исполнители</option>
+                <option value="__UNASSIGNED__">Не назначен</option>
+              </select>
+            </div>
+
+            <div id="tickets-empty" class="empty-state" hidden>
+              <h3 class="empty-state-title">Тикетов не найдено</h3>
+              <p class="empty-state-text">
+                Измените параметры фильтрации или создайте новый баг-тикет.
+              </p>
+            </div>
+
+            <div id="tickets-table-wrap" class="table-wrap" hidden>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Название</th>
+                    <th>Приоритет</th>
+                    <th>Статус</th>
+                    <th>Исполнитель</th>
+                    <th>Создан</th>
+                  </tr>
+                </thead>
+                <tbody id="tickets-table-body"></tbody>
+              </table>
+              <p id="tickets-counter" class="helper-text"></p>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/tickets.js"></script>
+</body>
+</html>

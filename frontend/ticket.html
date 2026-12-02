@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тикет — Баг-трекер</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a href="home.html" class="sidebar-brand">Баг-трекер</a>
+      <nav class="sidebar-nav" aria-label="Основная навигация">
+        <a href="home.html" class="sidebar-link">Главная</a>
+      </nav>
+      <p class="sidebar-section-title">Мои проекты</p>
+      <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <span id="current-user-name" class="topbar-user"></span>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">
+          Выйти
+        </button>
+      </header>
+
+      <main class="content">
+        <div id="page-error" class="alert alert--error" role="alert" hidden>
+          <span class="alert-title">Не удалось открыть тикет</span>
+          <span id="page-error-text"></span>
+        </div>
+
+        <div id="ticket-view" hidden>
+          <p class="breadcrumbs">
+            <a href="home.html">Главная</a> /
+            <a id="breadcrumb-project-link" href="#"></a> /
+            <a id="breadcrumb-tickets-link" href="#">Тикеты</a> /
+            <span id="breadcrumb-ticket-title"></span>
+          </p>
+
+          <div class="page-header">
+            <div>
+              <h1 id="ticket-title" class="page-title"></h1>
+              <p id="ticket-meta" class="page-subtitle"></p>
+            </div>
+            <a id="back-to-tickets-link" href="#" class="btn btn--secondary btn--sm">
+              ← К списку тикетов
+            </a>
+          </div>
+
+          <nav class="tabs" aria-label="Разделы проекта">
+            <a id="tab-overview" href="#" class="tab-item">Обзор</a>
+            <a id="tab-tickets" href="#" class="tab-item is-active">Тикеты</a>
+            <a id="tab-members" href="#" class="tab-item">Участники</a>
+          </nav>
+
+          <div id="action-error-alert" class="alert alert--error" role="alert" hidden>
+            <span class="alert-title">Действие не выполнено</span>
+            <span id="action-error-text"></span>
+          </div>
+
+          <div id="action-success-alert" class="alert alert--success" role="status" hidden>
+            <span class="alert-title">Тикет обновлён</span>
+            <span id="action-success-text"></span>
+          </div>
+
+          <div class="two-col">
+            <section class="panel">
+              <div class="detail-block">
+                <h2 class="detail-label">Описание бага</h2>
+                <p id="ticket-description" class="detail-text"></p>
+              </div>
+
+              <div class="detail-block">
+                <h2 class="detail-label">Шаги воспроизведения</h2>
+                <p id="ticket-steps" class="detail-text"></p>
+              </div>
+
+              <div class="detail-two-col detail-block">
+                <div>
+                  <h2 class="detail-label">Ожидаемый результат</h2>
+                  <p id="ticket-expected" class="detail-text"></p>
+                </div>
+                <div>
+                  <h2 class="detail-label">Фактический результат</h2>
+                  <p id="ticket-actual" class="detail-text"></p>
+                </div>
+              </div>
+
+              <div class="detail-block">
+                <h2 class="detail-label">Окружение</h2>
+                <p id="ticket-environment" class="detail-text"></p>
+              </div>
+            </section>
+
+            <aside>
+              <section class="panel">
+                <h2 class="panel-title">Сведения о тикете</h2>
+
+                <div class="info-box" style="margin-bottom: 0;">
+                  <div class="info-row">
+                    <span class="info-key">Статус</span>
+                    <span id="ticket-status-badge"></span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Приоритет</span>
+                    <span id="ticket-priority"></span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Исполнитель</span>
+                    <span id="ticket-assignee" class="info-value">—</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Автор</span>
+                    <span id="ticket-author" class="info-value">—</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Создан</span>
+                    <span id="ticket-created-at" class="info-value">—</span>
+                  </div>
+                </div>
+              </section>
+
+              <section id="claim-card" class="panel" hidden>
+                <h2 class="panel-title">Свободный тикет</h2>
+                <p class="helper-text" style="margin: 0 0 14px;">
+                  Вы станете исполнителем, а статус изменится на «В разработке».
+                </p>
+                <button type="button" id="claim-btn" class="btn btn--primary btn--full">
+                  Взять в разработку
+                </button>
+              </section>
+
+              <section id="assign-card" class="panel" hidden>
+                <h2 id="assign-card-title" class="panel-title">Назначение исполнителя</h2>
+                <p id="assign-current-text" class="helper-text" style="margin: 0 0 14px;"></p>
+
+                <form id="assign-form">
+                  <div class="form-group">
+                    <label class="form-label" for="assign-select" style="display: block; margin-bottom: 8px;">
+                      Исполнитель
+                    </label>
+                    <select id="assign-select" class="form-select" required></select>
+                  </div>
+
+                  <button type="submit" id="assign-submit-btn" class="btn btn--primary btn--full">
+                    Сохранить изменения
+                  </button>
+                  <p id="assign-hint" class="helper-text"></p>
+                </form>
+              </section>
+            </aside>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ticket.js"></script>
+</body>
+</html>
