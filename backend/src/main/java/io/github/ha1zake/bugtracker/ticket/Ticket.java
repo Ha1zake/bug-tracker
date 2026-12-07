@@ -55,7 +55,8 @@ public class Ticket {
     @JoinColumn(name = "assignee_id")
     private User assignee;
 
-    protected Ticket() {}
+    protected Ticket() {
+    }
 
     public Ticket(
             Project project,
@@ -84,6 +85,7 @@ public class Ticket {
     public UUID getId() {
         return id;
     }
+
     public Project getProject() {
         return project;
     }
@@ -95,31 +97,44 @@ public class Ticket {
     public String getTitle() {
         return title;
     }
+
     public String getDescription() {
         return description;
     }
+
     public String getStepsToReproduce() {
         return stepsToReproduce;
     }
+
     public String getExpectedResult() {
         return expectedResult;
     }
+
     public String getActualResult() {
         return actualResult;
     }
+
     public String getEnvironment() {
         return environment;
     }
+
     public TicketPriority getPriority() {
         return priority;
     }
+
     public TicketStatus getStatus() {
         return status;
     }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
+
     public User getAssignee() {
         return assignee;
+    }
+
+    public void submitForReview() {
+        this.status = TicketStatus.IN_REVIEW;
     }
 }

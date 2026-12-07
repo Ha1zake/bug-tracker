@@ -13,10 +13,12 @@ import java.util.UUID;
 public class TicketService {
     private final TicketRepository ticketRepository;
     private final ProjectMembershipRepository projectMembershipRepository;
+    private final FixAttemptRepository fixAttemptRepository;
 
-    public TicketService(TicketRepository ticketRepository, ProjectMembershipRepository projectMembershipRepository) {
+    public TicketService(TicketRepository ticketRepository, ProjectMembershipRepository projectMembershipRepository, FixAttemptRepository fixAttemptRepository) {
         this.ticketRepository = ticketRepository;
         this.projectMembershipRepository = projectMembershipRepository;
+        this.fixAttemptRepository = fixAttemptRepository;
     }
 
     @Transactional
@@ -87,10 +89,41 @@ public class TicketService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
+    @Transactional
+    public TicketResponse submitFix(
+            UUID projectId,
+            UUID ticketId,
+            String email,
+            SubmitFixRequest request) {
+        var member = requireMembership(projectId, email);
+        var ticket = ticketRepository.findForUpdate(projectId, ticketId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        var assignee = ticket.getAssignee();
+        if (assignee == null || !assignee.getId().equals(member.getUser().getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Передать исправление может только текущий исполнитель");
+        }
+        if (ticket.getStatus() != TicketStatus.IN_PROGRESS && ticket.getStatus() != TicketStatus.RETURNED) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Тикет сейчас нельзя передать на проверку");
+        }
+        fixAttemptRepository.save(new FixAttempt(
+                ticket,
+                member.getUser(),
+                request.summary().strip(),
+                request.releaseVersion().strip(),
+                request.links()
+        ));
+        ticket.submitForReview();
+        return toResponse(ticket);
+
+    }
+
     private ProjectMembership requireMembership(UUID projectId, String email) {
         return projectMembershipRepository.findForUser(projectId, email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
+
     private TicketResponse toResponse(Ticket ticket) {
         return new TicketResponse(
                 ticket.getId(),
