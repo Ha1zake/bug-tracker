@@ -2,7 +2,6 @@ package io.github.ha1zake.bugtracker.ticket;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.HttpStatus;
 
 import org.springframework.web.bind.annotation.*;
@@ -77,6 +76,15 @@ public class TicketController {
             Principal principal
     ) {
         return ticketService.reviewFix(projectId, ticketId, attemptId, principal.getName(), request);
+    }
+
+    @GetMapping("/{ticketId}/fix-attempts")
+    public List<FixAttemptResponse> listFixAttempts(
+            @PathVariable("projectId") UUID projectId,
+            @PathVariable("ticketId") UUID ticketId,
+            Principal principal
+    ) {
+        return ticketService.listFixAttempts(projectId, ticketId, principal.getName());
     }
 
 }

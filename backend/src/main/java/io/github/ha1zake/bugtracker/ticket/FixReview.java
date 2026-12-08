@@ -46,4 +46,24 @@ public class FixReview {
         this.returnReason = returnReason;
         this.reviewedAt = Instant.now();
     }
+
+    public User getReviewer() {
+        return reviewer;
+    }
+
+    public Boolean getApproved() {
+        return approved;
+    }
+
+    public String getReturnReason() {
+        return returnReason;
+    }
+
+    public Instant getReviewedAt() {
+        return reviewedAt;
+    }
+
+    public UUID getId() {
+        return id;
+    }
 }

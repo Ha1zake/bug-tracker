@@ -34,6 +34,9 @@ public class FixAttempt {
     @Column(name = "submitted_at", nullable = false)
     private Instant submittedAt;
 
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "fixAttempt")
+    private FixReview review;
+
     @ElementCollection
     @CollectionTable(
             name = "fix_attempt_links",
@@ -64,4 +67,27 @@ public class FixAttempt {
         return id;
     }
 
+    public User getAuthor() {
+        return author;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public String getReleaseVersion() {
+        return releaseVersion;
+    }
+
+    public Instant getSubmittedAt() {
+        return submittedAt;
+    }
+
+    public FixReview getReview() {
+        return review;
+    }
+
+    public List<String> getLinks() {
+        return links;
+    }
 }

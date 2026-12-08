@@ -170,6 +170,22 @@ public class TicketService {
 
     }
 
+    @Transactional(readOnly = true)
+    public List<FixAttemptResponse> listFixAttempts(
+            UUID projectId,
+            UUID ticketId,
+            String email) {
+        requireMembership(projectId, email);
+
+        ticketRepository.findForUpdate(projectId, ticketId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        return fixAttemptRepository.findFirstByTicket_IdOrderBySubmittedAtDescIdDesc(ticketId).stream()
+                .map(this::toFixAttemptResponse)
+                .toList();
+    }
+
+
     private ProjectMembership requireMembership(UUID projectId, String email) {
         return projectMembershipRepository.findForUser(projectId, email)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -190,6 +206,28 @@ public class TicketService {
                 ticket.getStatus(),
                 ticket.getCreatedAt(),
                 ticket.getAssignee() == null ? null : ticket.getAssignee().getId()
+        );
+    }
+
+    private FixAttemptResponse toFixAttemptResponse(FixAttempt attempt) {
+        var review = attempt.getReview();
+        FixAttemptResponse.ReviewResponse reviewResponse = null;
+        if (review != null) {
+            reviewResponse = new FixAttemptResponse.ReviewResponse(
+                    review.getReviewer().getId(),
+                    review.getApproved(),
+                    review.getReturnReason(),
+                    review.getReviewedAt()
+            );
+        }
+        return new FixAttemptResponse(
+                attempt.getId(),
+                attempt.getAuthor().getId(),
+                attempt.getSummary(),
+                attempt.getReleaseVersion(),
+                attempt.getSubmittedAt(),
+                List.copyOf(attempt.getLinks()),
+                reviewResponse
         );
     }
 }
