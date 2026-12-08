@@ -68,4 +68,15 @@ public class TicketController {
         return ticketService.submitFix(projectId, ticketId, principal.getName(), request);
     }
 
+    @PostMapping("/{ticketId}/fix-attempts/{attemptId}/review")
+    public TicketResponse reviewFix(
+            @PathVariable("projectId") UUID projectId,
+            @PathVariable("ticketId") UUID ticketId,
+            @PathVariable("attemptId") UUID attemptId,
+            @Valid @RequestBody ReviewFixRequest request,
+            Principal principal
+    ) {
+        return ticketService.reviewFix(projectId, ticketId, attemptId, principal.getName(), request);
+    }
+
 }

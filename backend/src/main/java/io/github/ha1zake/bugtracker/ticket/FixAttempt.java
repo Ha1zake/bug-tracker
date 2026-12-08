@@ -60,4 +60,8 @@ public class FixAttempt {
         this.links = links;
     }
 
+    public UUID getId() {
+        return id;
+    }
+
 }

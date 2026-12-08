@@ -137,4 +137,12 @@ public class Ticket {
     public void submitForReview() {
         this.status = TicketStatus.IN_REVIEW;
     }
+
+    public void applyReview(boolean approved) {
+        if (approved) {
+            this.status = TicketStatus.CLOSED;
+        } else {
+            this.status = TicketStatus.RETURNED;
+        }
+    }
 }

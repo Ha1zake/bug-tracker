@@ -14,11 +14,17 @@ public class TicketService {
     private final TicketRepository ticketRepository;
     private final ProjectMembershipRepository projectMembershipRepository;
     private final FixAttemptRepository fixAttemptRepository;
+    private final FixReviewRepository fixReviewRepository;
 
-    public TicketService(TicketRepository ticketRepository, ProjectMembershipRepository projectMembershipRepository, FixAttemptRepository fixAttemptRepository) {
+    public TicketService(
+            TicketRepository ticketRepository,
+            ProjectMembershipRepository projectMembershipRepository,
+            FixAttemptRepository fixAttemptRepository,
+            FixReviewRepository fixReviewRepository) {
         this.ticketRepository = ticketRepository;
         this.projectMembershipRepository = projectMembershipRepository;
         this.fixAttemptRepository = fixAttemptRepository;
+        this.fixReviewRepository = fixReviewRepository;
     }
 
     @Transactional
@@ -115,6 +121,51 @@ public class TicketService {
                 request.links()
         ));
         ticket.submitForReview();
+        return toResponse(ticket);
+
+    }
+
+    @Transactional
+    public TicketResponse reviewFix(
+            UUID projectId,
+            UUID ticketId,
+            UUID attemptId,
+            String email,
+            ReviewFixRequest request) {
+        var member = requireMembership(projectId, email);
+        var role = member.getRole();
+
+        if (role != ProjectRole.TESTER && role != ProjectRole.MANAGER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Проверять исправления могут только тестировщик и руководитель");
+        }
+        var ticket = ticketRepository.findForUpdate(projectId, ticketId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (ticket.getStatus() != TicketStatus.IN_REVIEW) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Тикет сейчас не на проверке");
+        }
+        var attempt = fixAttemptRepository
+                .findFirstByTicket_IdOrderBySubmittedAtDescIdDesc(ticketId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Нет попытки для проверки"));
+        if (!attempt.getId().equals(attemptId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Откройте последнюю попытку исправления");
+        }
+        boolean approved = request.approved();
+        String reason = request.returnReason();
+        if (!approved && (reason == null || reason.isBlank())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Укажите причину возврата");
+        }
+        fixReviewRepository.save(new FixReview(
+                attempt,
+                member.getUser(),
+                approved,
+                approved ? null : reason.strip()
+        ));
+        ticket.applyReview(approved);
         return toResponse(ticket);
 
     }
