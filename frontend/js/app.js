@@ -23,6 +23,7 @@ const TICKET_PRIORITY_LABELS = {
 const NOTIFICATION_TYPE_LABELS = {
   TICKET_CREATED: 'Новый баг-тикет в проекте',
   TICKET_ASSIGNED: 'Вам назначили задание',
+  TICKET_UPDATED: 'Тикет обновлён',
   FIX_ACCEPTED: 'Исправление принято',
   FIX_RETURNED: 'Тикет возвращён на доработку',
   ROLE_CHANGED: 'Ваша роль изменена',

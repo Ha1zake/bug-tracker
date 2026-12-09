@@ -262,6 +262,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('meta-due-date').textContent = formatDate(ticket.dueDate);
     document.getElementById('meta-created').textContent = formatDateTime(ticket.createdAt);
 
+    const canEdit =
+      (project.role === 'TESTER' || project.role === 'MANAGER') &&
+      ticket.status !== 'CLOSED';
+    const editBtn = document.getElementById('edit-ticket-btn');
+    if (editBtn) {
+      editBtn.href = `ticket-edit.html?projectId=${idParam}&id=${ticketParam}`;
+      editBtn.hidden = !canEdit;
+    }
+
     const canClaim =
       (project.role === 'DEVELOPER' || project.role === 'MANAGER') &&
       ticket.status === 'NEW' &&

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Редактирование тикета — Баг-трекер</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a href="home.html" class="brand">Баг-трекер</a>
+      <div class="header-right">
+        <a href="notifications.html" id="topbar-notif-link" class="topbar-notif">
+          Уведомления <span id="topbar-notif-badge" class="notif-badge notif-badge--zero">0</span>
+        </a>
+        <span id="current-user-name" class="topbar-user"></span>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">Выйти</button>
+      </div>
+    </header>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+          <a href="home.html" class="sidebar-link" data-nav="home">Главная</a>
+          <a href="notifications.html" class="sidebar-link" data-nav="notifications">Уведомления</a>
+        </nav>
+        <p class="sidebar-section-title">Мои проекты</p>
+        <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+      </aside>
+
+      <div class="app-main">
+        <main class="content">
+          <div id="page-error" class="alert alert--error" role="alert" hidden>
+            <span class="alert-title">Редактирование недоступно</span>
+            <span id="page-error-text"></span>
+          </div>
+
+          <div id="edit-ticket-view" hidden>
+            <p class="breadcrumbs">
+              <a href="home.html">Главная</a> /
+              <a id="breadcrumb-project-link" href="#"></a> /
+              <a id="breadcrumb-tickets-link" href="#">Тикеты</a> /
+              <a id="breadcrumb-ticket-link" href="#">Тикет</a> /
+              Редактирование
+            </p>
+
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Редактирование тикета</h1>
+                <div class="meta-line">
+                  <span id="project-name-meta"></span>
+                  <span>·</span>
+                  <span>Автор: <strong id="author-name-meta"></strong></span>
+                </div>
+              </div>
+            </div>
+
+            <nav class="tabs" aria-label="Разделы проекта">
+              <a id="tab-overview" href="#" class="tab-item">Обзор</a>
+              <a id="tab-tickets" href="#" class="tab-item is-active">Тикеты</a>
+              <a id="tab-members" href="#" class="tab-item">Участники</a>
+            </nav>
+
+            <div class="page-section-alerts">
+              <div id="form-error-alert" class="alert alert--error" role="alert" hidden>
+                <span class="alert-title">Проверьте данные</span>
+                <span id="form-error-text"></span>
+              </div>
+            </div>
+
+            <div class="two-col">
+              <section class="panel">
+                <form id="edit-ticket-form" novalidate>
+                  <div class="form-group">
+                    <div class="label-row">
+                      <label class="form-label" for="title">Название *</label>
+                      <span class="field-error" id="error-title"></span>
+                    </div>
+                    <input
+                      class="form-input"
+                      type="text"
+                      id="title"
+                      name="title"
+                      maxlength="200"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <div class="label-row">
+                      <label class="form-label" for="description">Описание бага *</label>
+                      <span class="field-error" id="error-description"></span>
+                    </div>
+                    <textarea
+                      class="form-textarea"
+                      id="description"
+                      name="description"
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <div class="label-row">
+                      <label class="form-label" for="stepsToReproduce">Шаги воспроизведения *</label>
+                      <span class="field-error" id="error-stepsToReproduce"></span>
+                    </div>
+                    <textarea
+                      class="form-textarea"
+                      id="stepsToReproduce"
+                      name="stepsToReproduce"
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div class="detail-two-col">
+                    <div class="form-group">
+                      <div class="label-row">
+                        <label class="form-label" for="expectedResult">Ожидаемый результат *</label>
+                        <span class="field-error" id="error-expectedResult"></span>
+                      </div>
+                      <textarea
+                        class="form-textarea"
+                        id="expectedResult"
+                        name="expectedResult"
+                        required
+                      ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                      <div class="label-row">
+                        <label class="form-label" for="actualResult">Фактический результат *</label>
+                        <span class="field-error" id="error-actualResult"></span>
+                      </div>
+                      <textarea
+                        class="form-textarea"
+                        id="actualResult"
+                        name="actualResult"
+                        required
+                      ></textarea>
+                    </div>
+                  </div>
+
+                  <div class="detail-two-col">
+                    <div class="form-group">
+                      <div class="label-row">
+                        <label class="form-label" for="environment">Окружение *</label>
+                        <span class="field-error" id="error-environment"></span>
+                      </div>
+                      <input
+                        class="form-input"
+                        type="text"
+                        id="environment"
+                        name="environment"
+                        required
+                      />
+                    </div>
+
+                    <div class="form-group">
+                      <div class="label-row">
+                        <label class="form-label" for="priority">Приоритет *</label>
+                        <span class="field-error" id="error-priority"></span>
+                      </div>
+                      <select id="priority" name="priority" class="form-select" required>
+                        <option value="LOW">Низкий</option>
+                        <option value="MEDIUM">Средний</option>
+                        <option value="HIGH">Высокий</option>
+                        <option value="CRITICAL">Критический</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <div class="label-row">
+                      <label class="form-label" for="attachments-input">Вложения</label>
+                      <span class="field-error" id="error-attachments"></span>
+                    </div>
+                    <div id="existing-attachments" class="attachment-list"></div>
+                    <div id="pending-attachments" class="attachment-list"></div>
+                    <div class="upload-row">
+                      <input
+                        type="file"
+                        id="attachments-input"
+                        accept=".png,.jpg,.jpeg,.pdf,.txt,.log"
+                        multiple
+                        hidden
+                      />
+                      <button type="button" id="add-attachment-btn" class="btn btn--secondary btn--sm">
+                        Прикрепить файл
+                      </button>
+                      <span class="form-hint" style="margin: 0;">
+                        PNG, JPG, PDF, TXT, LOG · до 20 МБ · всего не более 10 файлов
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="form-actions">
+                    <button type="submit" id="submit-btn" class="btn btn--primary">
+                      Сохранить изменения
+                    </button>
+                    <a id="cancel-link" href="#" class="btn btn--secondary">Отмена</a>
+                  </div>
+                </form>
+              </section>
+
+              <aside class="panel">
+                <h2 class="panel-title">Как описать баг</h2>
+                <ul class="help-list">
+                  <li>Укажите, где возникает ошибка и какие действия приводят к ней.</li>
+                  <li>Опишите ожидаемый и фактический результаты отдельно.</li>
+                  <li>Добавьте версию ПО, браузер и ОС в поле «Окружение».</li>
+                  <li>Приложите файл, который помогает воспроизвести проблему.</li>
+                  <li>Существующий тикет будет обновлён. Исполнитель и статус сохранятся. Команда получит уведомление.</li>
+                </ul>
+              </aside>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ticket-edit.js"></script>
+</body>
+</html>
