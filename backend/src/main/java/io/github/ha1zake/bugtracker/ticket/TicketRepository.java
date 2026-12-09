@@ -57,4 +57,12 @@ public interface TicketRepository extends JpaRepository<Ticket, UUID> {
             @Param("ticketId") UUID ticketId
     );
 
+    @Query(value = """
+            SELECT id FROM tickets
+            WHERE project_id = :projectId
+            ORDER BY id
+            FOR UPDATE
+            """, nativeQuery = true)
+    List<UUID> lockIdsInProject(@Param("projectId") UUID projectId);
+
 }
