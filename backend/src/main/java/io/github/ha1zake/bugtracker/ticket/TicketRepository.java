@@ -42,7 +42,7 @@ public interface TicketRepository extends JpaRepository<Ticket, UUID> {
             WHEN status = 'NEW' AND assignee_id IS NULL THEN 'IN_PROGRESS'
             ELSE status
             END
-            WHERE id = :ticketId AND project_id = :projectId
+            WHERE id = :ticketId AND project_id = :projectId AND (assignee_id IS NULL OR assignee_id <> :assigneeId)
             """, nativeQuery = true)
     int assignTicket(
             @Param("projectId") UUID projectId,
@@ -64,5 +64,9 @@ public interface TicketRepository extends JpaRepository<Ticket, UUID> {
             FOR UPDATE
             """, nativeQuery = true)
     List<UUID> lockIdsInProject(@Param("projectId") UUID projectId);
+
+    @Query(value = "SELECT id FROM projects WHERE id = :projectId FOR KEY SHARE",
+            nativeQuery = true)
+    Optional<UUID> lockProjectForTicketChange(@Param("projectId") UUID projectId);
 
 }

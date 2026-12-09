@@ -1,5 +1,8 @@
 package io.github.ha1zake.bugtracker.project;
 
+import io.github.ha1zake.bugtracker.notification.Notification;
+import io.github.ha1zake.bugtracker.notification.NotificationRepository;
+import io.github.ha1zake.bugtracker.notification.NotificationType;
 import io.github.ha1zake.bugtracker.ticket.TicketAttachmentService;
 import io.github.ha1zake.bugtracker.user.UserRepository;
 import org.springframework.http.HttpStatus;
@@ -16,16 +19,19 @@ public class ProjectService {
     private final UserRepository userRepository;
     private final ProjectMembershipRepository projectMembershipRepository;
     private final TicketAttachmentService ticketAttachmentService;
+    private final NotificationRepository notificationRepository;
 
     public ProjectService(
             ProjectRepository projectRepository,
             UserRepository userRepository,
             ProjectMembershipRepository projectMembershipRepository,
-            TicketAttachmentService ticketAttachmentService) {
+            TicketAttachmentService ticketAttachmentService,
+            NotificationRepository notificationRepository) {
         this.projectRepository = projectRepository;
         this.userRepository = userRepository;
         this.projectMembershipRepository = projectMembershipRepository;
         this.ticketAttachmentService = ticketAttachmentService;
+        this.notificationRepository = notificationRepository;
     }
 
     @Transactional
@@ -106,15 +112,45 @@ public class ProjectService {
     }
 
     @Transactional
-    public ProjectMemberResponse changeMemberRole(UUID projectId, UUID userId, ProjectRole role, String email) {
+    public ProjectMemberResponse changeMemberRole(
+            UUID projectId, UUID userId, ProjectRole role, String email
+    ) {
         requireManager(projectId, email);
-        var membership = projectMembershipRepository
-                .findById(new ProjectMembershipId(projectId, userId))
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Пользователь не состоит в проекте"));
+
+        projectRepository.lockForMembershipChange(projectId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        var membership = projectMembershipRepository.findForRoleUpdate(projectId, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Пользователь не состоит в проекте"));
+
         if (role == ProjectRole.MANAGER || membership.getRole() == ProjectRole.MANAGER) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Не удалось сменить руководителя");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Не удалось сменить руководителя");
         }
+
+        if (membership.getRole() == role) {
+            return toMemberResponse(membership);
+        }
+
         membership.setRole(role);
+
+        String roleName = switch (role) {
+            case DEVELOPER -> "разработчик";
+            case TESTER -> "тестировщик";
+            case UNASSIGNED -> "без роли";
+            case MANAGER -> "руководитель";
+        };
+
+        var project = membership.getProject();
+        notificationRepository.save(new Notification(
+                membership.getUser(),
+                project,
+                null,
+                NotificationType.ROLE_CHANGED,
+                "Ваша роль в проекте «" + project.getName() + "» изменена: " + roleName
+        ));
+
         return toMemberResponse(membership);
     }
 

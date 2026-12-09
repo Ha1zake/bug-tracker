@@ -12,4 +12,8 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
 
     @Query(value = "select id from projects where id = :projectId for update", nativeQuery = true)
     Optional<UUID> lockForDelete(@Param("projectId") UUID projectId);
+
+    @Query(value = "SELECT id FROM projects WHERE id = :projectId FOR KEY SHARE",
+            nativeQuery = true)
+    Optional<UUID> lockForMembershipChange(@Param("projectId") UUID projectId);
 }
