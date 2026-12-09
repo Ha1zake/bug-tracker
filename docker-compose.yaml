@@ -24,6 +24,9 @@ services:
       retries: 12
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ticket_uploads:/app/uoloads
 
 volumes:
   postgres_data:
+  ticket_uploads:
+
