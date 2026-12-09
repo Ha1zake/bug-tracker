@@ -5,5 +5,6 @@ public enum NotificationType {
     TICKET_CREATED,
     FIX_ACCEPTED,
     FIX_RETURNED,
-    ROLE_CHANGED
+    ROLE_CHANGED,
+    TICKET_UPDATED
 }
