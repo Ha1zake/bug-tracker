@@ -36,121 +36,264 @@
             <a href="home.html">Главная</a> /
             <a id="breadcrumb-project-link" href="#"></a> /
             <a id="breadcrumb-tickets-link" href="#">Тикеты</a> /
-            <span id="breadcrumb-ticket-title"></span>
+            Карточка тикета
           </p>
 
           <div class="page-header">
             <div>
               <h1 id="ticket-title" class="page-title"></h1>
-              <p id="ticket-meta" class="page-subtitle"></p>
+              <div class="meta-line">
+                <span id="project-name-meta"></span>
+                <span>·</span>
+                <span>Ваша роль: <strong id="project-role"></strong></span>
+                <span id="assignee-self-badge" class="role-badge" hidden>Вы исполнитель</span>
+              </div>
             </div>
-            <a id="back-to-tickets-link" href="#" class="btn btn--secondary btn--sm">
+            <a id="back-to-tickets" href="#" class="btn btn--secondary btn--sm">
               ← К списку тикетов
             </a>
           </div>
 
-          <nav class="tabs" aria-label="Разделы проекта">
-            <a id="tab-overview" href="#" class="tab-item">Обзор</a>
-            <a id="tab-tickets" href="#" class="tab-item is-active">Тикеты</a>
-            <a id="tab-members" href="#" class="tab-item">Участники</a>
-          </nav>
+          <div id="project-tabs" class="tabs"></div>
 
-          <div id="action-error-alert" class="alert alert--error" role="alert" hidden>
+          <div id="action-error" class="alert alert--error" role="alert" hidden>
             <span class="alert-title">Действие не выполнено</span>
             <span id="action-error-text"></span>
           </div>
 
-          <div id="action-success-alert" class="alert alert--success" role="status" hidden>
-            <span class="alert-title">Тикет обновлён</span>
+          <div id="action-success" class="alert alert--success" role="status" hidden>
+            <span class="alert-title">Готово</span>
             <span id="action-success-text"></span>
           </div>
 
           <div class="two-col">
-            <section class="panel">
-              <div class="detail-block">
-                <h2 class="detail-label">Описание бага</h2>
-                <p id="ticket-description" class="detail-text"></p>
-              </div>
-
-              <div class="detail-block">
-                <h2 class="detail-label">Шаги воспроизведения</h2>
-                <p id="ticket-steps" class="detail-text"></p>
-              </div>
-
-              <div class="detail-two-col detail-block">
-                <div>
-                  <h2 class="detail-label">Ожидаемый результат</h2>
-                  <p id="ticket-expected" class="detail-text"></p>
-                </div>
-                <div>
-                  <h2 class="detail-label">Фактический результат</h2>
-                  <p id="ticket-actual" class="detail-text"></p>
-                </div>
-              </div>
-
-              <div class="detail-block">
-                <h2 class="detail-label">Окружение</h2>
-                <p id="ticket-environment" class="detail-text"></p>
-              </div>
-            </section>
-
-            <aside>
+            <div>
               <section class="panel">
-                <h2 class="panel-title">Сведения о тикете</h2>
+                <p class="ticket-field-label">Описание бага</p>
+                <p id="ticket-description" class="ticket-field-text"></p>
 
-                <div class="info-box" style="margin-bottom: 0;">
-                  <div class="info-row">
-                    <span class="info-key">Статус</span>
-                    <span id="ticket-status-badge"></span>
+                <p class="ticket-field-label">Шаги воспроизведения</p>
+                <p id="ticket-steps" class="ticket-field-text"></p>
+
+                <div class="two-col two-col--equal" style="margin-bottom: 18px;">
+                  <div class="ticket-result-box">
+                    <p class="ticket-field-label">Ожидаемый результат</p>
+                    <p id="ticket-expected" class="ticket-field-text"></p>
                   </div>
-                  <div class="info-row">
-                    <span class="info-key">Приоритет</span>
-                    <span id="ticket-priority"></span>
+                  <div class="ticket-result-box">
+                    <p class="ticket-field-label">Фактический результат</p>
+                    <p id="ticket-actual" class="ticket-field-text"></p>
                   </div>
-                  <div class="info-row">
-                    <span class="info-key">Исполнитель</span>
-                    <span id="ticket-assignee" class="info-value">—</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-key">Автор</span>
-                    <span id="ticket-author" class="info-value">—</span>
-                  </div>
-                  <div class="info-row">
-                    <span class="info-key">Создан</span>
-                    <span id="ticket-created-at" class="info-value">—</span>
+                </div>
+
+                <p class="ticket-field-label">Окружение</p>
+                <p id="ticket-environment" class="ticket-field-text"></p>
+              </section>
+
+              <section class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">
+                    Вложения
+                    <span id="attachments-count" class="count-pill">0</span>
+                  </h2>
+                </div>
+
+                <p id="attachments-empty" class="page-subtitle" style="margin-bottom: 14px;" hidden>
+                  Файлы к тикету не прикреплены.
+                </p>
+
+                <div id="attachments-list" class="attachment-list"></div>
+
+                <div id="attachment-upload-box" hidden>
+                  <div class="upload-row">
+                    <input
+                      type="file"
+                      id="attachment-file-input"
+                      accept=".png,.jpg,.jpeg,.pdf,.txt,.log"
+                      hidden
+                    />
+                    <button type="button" id="upload-attachment-btn" class="btn btn--secondary btn--sm">
+                      + Прикрепить файл
+                    </button>
+                    <span class="form-hint" style="margin: 0;">
+                      PNG, JPG, PDF, TXT, LOG · до 20 МБ · макс. 10 файлов
+                    </span>
                   </div>
                 </div>
               </section>
 
-              <section id="claim-card" class="panel" hidden>
+              <section id="return-reason-panel" class="panel panel--warning" hidden>
+                <h2 class="panel-title">Причина возврата на доработку</h2>
+                <p id="return-reason-meta" class="form-hint" style="margin: 0 0 8px;"></p>
+                <p id="return-reason-text" class="ticket-field-text" style="margin-bottom: 0;"></p>
+              </section>
+
+              <section id="submit-fix-panel" class="panel" hidden>
+                <h2 class="panel-title">Результат исправления</h2>
+                <p class="page-subtitle" style="margin-bottom: 16px;">
+                  Опишите внесённые изменения и укажите ссылки на коммиты или MR. После отправки статус изменится на «На проверке».
+                </p>
+
+                <form id="submit-fix-form" novalidate>
+                  <div class="form-group">
+                    <label class="form-label" for="fix-summary" style="display: block; margin-bottom: 8px;">
+                      Что исправлено *
+                    </label>
+                    <textarea
+                      id="fix-summary"
+                      class="form-textarea"
+                      placeholder="Исправлена отправка и валидация номера телефона в API"
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="fix-release" style="display: block; margin-bottom: 8px;">
+                      Релиз с исправлением *
+                    </label>
+                    <input
+                      id="fix-release"
+                      type="text"
+                      class="form-input"
+                      maxlength="100"
+                      placeholder="2.4.1-rc1"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="fix-links" style="display: block; margin-bottom: 8px;">
+                      Ссылки на коммит / MR *
+                    </label>
+                    <textarea
+                      id="fix-links"
+                      class="form-textarea"
+                      style="min-height: 78px;"
+                      placeholder="https://github.com/team/client-account/pull/57"
+                      required
+                    ></textarea>
+                    <p class="form-hint">
+                      Укажите одну или несколько ссылок (по одной на строку), начиная с http:// или https://
+                    </p>
+                  </div>
+
+                  <button type="submit" id="submit-fix-btn" class="btn btn--primary">
+                    Передать на проверку
+                  </button>
+                </form>
+              </section>
+
+              <section id="review-fix-panel" class="panel" hidden>
+                <h2 class="panel-title">Проверка исправления</h2>
+
+                <div id="latest-attempt-preview" class="info-box"></div>
+
+                <div class="form-group">
+                  <label class="form-label" for="review-reason" style="display: block; margin-bottom: 8px;">
+                    Комментарий проверяющего
+                  </label>
+                  <textarea
+                    id="review-reason"
+                    class="form-textarea"
+                    placeholder="Опишите результат проверки. При возврате на доработку причина обязательна."
+                  ></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" id="approve-fix-btn" class="btn btn--primary">
+                    Проверено — закрыть тикет
+                  </button>
+                  <button type="button" id="return-fix-btn" class="btn btn--danger-outline">
+                    Вернуть на доработку
+                  </button>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-header">
+                  <h2 class="panel-title">
+                    История исправлений и проверок
+                    <span id="attempts-count" class="count-pill">0</span>
+                  </h2>
+                </div>
+
+                <p id="attempts-empty" class="page-subtitle" hidden>
+                  Попыток исправления пока не было.
+                </p>
+
+                <div id="attempts-list" class="attempt-list"></div>
+              </section>
+            </div>
+
+            <div>
+              <aside class="panel">
+                <h2 class="panel-title">Сведения о тикете</h2>
+                <div class="info-box" style="margin-bottom: 0;">
+                  <div class="info-row">
+                    <span class="info-key">Статус</span>
+                    <span id="meta-status"></span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Приоритет</span>
+                    <span id="meta-priority"></span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Исполнитель</span>
+                    <span id="meta-assignee" class="info-value">—</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Дедлайн</span>
+                    <span id="meta-due-date" class="info-value">Не установлен</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Автор</span>
+                    <span id="meta-author" class="info-value">—</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-key">Создан</span>
+                    <span id="meta-created" class="info-value">—</span>
+                  </div>
+                </div>
+              </aside>
+
+              <aside id="claim-panel" class="panel" hidden>
                 <h2 class="panel-title">Свободный тикет</h2>
-                <p class="helper-text" style="margin: 0 0 14px;">
-                  Вы станете исполнителем, а статус изменится на «В разработке».
+                <p class="page-subtitle" style="margin-bottom: 16px;">
+                  Вы можете взять задачу в работу. Статус изменится на «В разработке».
                 </p>
                 <button type="button" id="claim-btn" class="btn btn--primary btn--full">
                   Взять в разработку
                 </button>
-              </section>
+              </aside>
 
-              <section id="assign-card" class="panel" hidden>
-                <h2 id="assign-card-title" class="panel-title">Назначение исполнителя</h2>
-                <p id="assign-current-text" class="helper-text" style="margin: 0 0 14px;"></p>
+              <aside id="manage-panel" class="panel" hidden>
+                <h2 id="manage-panel-title" class="panel-title">Назначение и дедлайн</h2>
+                <p id="manage-current-text" class="form-hint" style="margin: 0 0 14px;"></p>
 
-                <form id="assign-form">
+                <form id="manage-form">
                   <div class="form-group">
-                    <label class="form-label" for="assign-select" style="display: block; margin-bottom: 8px;">
+                    <label class="form-label" for="assignee-select" style="display: block; margin-bottom: 8px;">
                       Исполнитель
                     </label>
-                    <select id="assign-select" class="form-select" required></select>
+                    <select id="assignee-select" class="form-select"></select>
+                    <p class="form-hint">
+                      Назначить можно разработчика или руководителя проекта.
+                    </p>
                   </div>
 
-                  <button type="submit" id="assign-submit-btn" class="btn btn--primary btn--full">
+                  <div class="form-group">
+                    <label class="form-label" for="due-date-input" style="display: block; margin-bottom: 8px;">
+                      Дедлайн
+                    </label>
+                    <input id="due-date-input" type="date" class="form-input form-input--sm" />
+                  </div>
+
+                  <button type="submit" id="manage-save-btn" class="btn btn--primary btn--full">
                     Сохранить изменения
                   </button>
-                  <p id="assign-hint" class="helper-text"></p>
                 </form>
-              </section>
-            </aside>
+              </aside>
+            </div>
           </div>
         </div>
       </main>
