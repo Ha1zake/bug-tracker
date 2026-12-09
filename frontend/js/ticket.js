@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
   const projectId = getQueryParam('projectId');
-  const ticketId = getQueryParam('id');
+  const ticketId = getQueryParam('id') || getQueryParam('ticketId');
   const ctx = await initAppShell({ activeProjectId: projectId });
   if (!ctx) return;
 
@@ -65,8 +65,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const assignableMembers = members.filter(
     (m) => m.role === 'DEVELOPER' || m.role === 'MANAGER'
   );
-  const canManageAttachments =
-    project.role === 'TESTER' || project.role === 'MANAGER';
 
   const ticketsUrl = `tickets.html?projectId=${idParam}`;
   document.getElementById('breadcrumb-project-link').href = `project.html?id=${idParam}`;
@@ -76,11 +74,11 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('project-name-meta').textContent = project.name;
   document.getElementById('project-role').textContent = formatRole(project.role);
 
-  renderProjectTabs('project-tabs', project.id, 'tickets');
+  setupProjectTabs(project.id, 'tickets');
 
   if (getQueryParam('uploadWarn') === '1') {
     actionErrorText.textContent =
-      'Тикет создан, но не все вложения удалось загрузить. Вы можете прикрепить их ниже.';
+      'Тикет создан, но не все вложения удалось загрузить.';
     actionError.hidden = false;
   }
 
@@ -93,6 +91,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     actionSuccess.hidden = true;
     actionErrorText.textContent = message;
     actionError.hidden = false;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function showSuccess(message) {
@@ -108,53 +107,43 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   function renderAttachments() {
+    const panelEl = document.getElementById('attachments-panel');
     const listEl = document.getElementById('attachments-list');
-    const emptyEl = document.getElementById('attachments-empty');
-    const uploadBox = document.getElementById('attachment-upload-box');
-    const uploadBtn = document.getElementById('upload-attachment-btn');
 
     document.getElementById('attachments-count').textContent = String(attachments.length);
     listEl.innerHTML = '';
 
     if (attachments.length === 0) {
-      emptyEl.hidden = false;
-    } else {
-      emptyEl.hidden = true;
-      attachments.forEach((att) => {
-        const item = document.createElement('div');
-        item.className = 'attachment-item';
-
-        const meta = document.createElement('div');
-        meta.className = 'attachment-meta';
-
-        const name = document.createElement('span');
-        name.className = 'attachment-name';
-        name.textContent = att.fileName;
-
-        const size = document.createElement('span');
-        size.className = 'attachment-size';
-        size.textContent = `${formatFileSize(att.sizeBytes)} · ${att.mediaType}`;
-
-        meta.append(name, size);
-
-        const downloadLink = document.createElement('a');
-        downloadLink.className = 'btn btn--secondary btn--sm';
-        downloadLink.href = `${ticketApiBase}/attachments/${encodeURIComponent(att.id)}/download`;
-        downloadLink.textContent = 'Скачать';
-
-        item.append(meta, downloadLink);
-        listEl.appendChild(item);
-      });
+      panelEl.hidden = true;
+      return;
     }
 
-    uploadBox.hidden = !canManageAttachments;
-    if (canManageAttachments) {
-      uploadBtn.disabled = attachments.length >= MAX_ATTACHMENTS_COUNT;
-      uploadBtn.textContent =
-        attachments.length >= MAX_ATTACHMENTS_COUNT
-          ? 'Достигнут лимит (10 файлов)'
-          : '+ Прикрепить файл';
-    }
+    panelEl.hidden = false;
+    attachments.forEach((att) => {
+      const item = document.createElement('div');
+      item.className = 'attachment-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'attachment-meta';
+
+      const name = document.createElement('span');
+      name.className = 'attachment-name';
+      name.textContent = att.fileName;
+
+      const size = document.createElement('span');
+      size.className = 'attachment-size';
+      size.textContent = `${formatFileSize(att.sizeBytes)} · ${att.mediaType}`;
+
+      meta.append(name, size);
+
+      const downloadLink = document.createElement('a');
+      downloadLink.className = 'btn btn--secondary btn--sm';
+      downloadLink.href = `${ticketApiBase}/attachments/${encodeURIComponent(att.id)}/download`;
+      downloadLink.textContent = 'Скачать';
+
+      item.append(meta, downloadLink);
+      listEl.appendChild(item);
+    });
   }
 
   function renderFixAttempts() {
@@ -260,15 +249,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const statusContainer = document.getElementById('meta-status');
     statusContainer.innerHTML = '';
-    statusContainer.appendChild(
-      createPill(formatStatus(ticket.status), `status-${ticket.status}`)
-    );
+    statusContainer.appendChild(createStatusBadge(ticket.status));
 
     const priorityContainer = document.getElementById('meta-priority');
     priorityContainer.innerHTML = '';
-    priorityContainer.appendChild(
-      createPill(formatPriority(ticket.priority), `priority-${ticket.priority}`)
-    );
+    priorityContainer.appendChild(createPriorityBadge(ticket.priority));
 
     const isAssignee = ticket.assigneeId === user.id;
     document.getElementById('assignee-self-badge').hidden = !isAssignee;
@@ -391,44 +376,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       reviewPanel.hidden = true;
     }
   }
-
-  const fileInput = document.getElementById('attachment-file-input');
-  const uploadBtn = document.getElementById('upload-attachment-btn');
-
-  uploadBtn.addEventListener('click', () => fileInput.click());
-
-  fileInput.addEventListener('change', async () => {
-    clearFeedback();
-    const file = fileInput.files?.[0];
-    fileInput.value = '';
-    if (!file) return;
-
-    const validationMsg = validateAttachmentFile(file);
-    if (validationMsg) {
-      showError(validationMsg);
-      return;
-    }
-
-    uploadBtn.disabled = true;
-    uploadBtn.textContent = 'Загрузка...';
-
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-      const uploaded = await apiUpload(`${ticketApiBase}/attachments`, formData);
-      attachments.push(uploaded);
-      attachments.sort((a, b) => a.fileName.localeCompare(b.fileName));
-      renderAttachments();
-      showSuccess(`Файл «${uploaded.fileName}» прикреплён к тикету.`);
-    } catch (err) {
-      if (err.status === 401) {
-        window.location.replace('login.html');
-        return;
-      }
-      showError(err.detail);
-      renderAttachments();
-    }
-  });
 
   const claimBtn = document.getElementById('claim-btn');
   claimBtn.addEventListener('click', async () => {

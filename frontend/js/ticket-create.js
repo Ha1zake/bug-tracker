@@ -1,12 +1,12 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const projectId = getQueryParam('projectId');
+  const projectId = getQueryParam('projectId') || getQueryParam('id');
   const ctx = await initAppShell({ activeProjectId: projectId });
   if (!ctx) return;
 
   const { user } = ctx;
   const pageError = document.getElementById('page-error');
   const pageErrorText = document.getElementById('page-error-text');
-  const createView = document.getElementById('create-view');
+  const createView = document.getElementById('create-ticket-view');
 
   if (!projectId) {
     pageErrorText.textContent = 'Не указан идентификатор проекта.';
@@ -38,6 +38,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const ticketsUrl = `tickets.html?projectId=${idParam}`;
+  document.title = `Новый тикет · ${project.name} — Баг-трекер`;
   document.getElementById('breadcrumb-project-link').href = `project.html?id=${idParam}`;
   document.getElementById('breadcrumb-project-link').textContent = project.name;
   document.getElementById('breadcrumb-tickets-link').href = ticketsUrl;
@@ -45,7 +46,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('project-name-meta').textContent = project.name;
   document.getElementById('author-name-meta').textContent = user.displayName;
 
-  renderProjectTabs('project-tabs', project.id, 'tickets');
+  setupProjectTabs(project.id, 'tickets');
 
   const form = document.getElementById('create-ticket-form');
   const submitBtn = document.getElementById('submit-btn');
@@ -57,7 +58,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const pendingList = document.getElementById('pending-attachments');
   const attachmentsError = document.getElementById('error-attachments');
 
-  let selectedFiles = [];
+  const selectedFiles = [];
 
   const fieldNames = [
     'title',
@@ -103,9 +104,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  addAttachmentBtn.addEventListener('click', () => {
-    attachmentsInput.click();
-  });
+  addAttachmentBtn.addEventListener('click', () => attachmentsInput.click());
 
   attachmentsInput.addEventListener('change', () => {
     attachmentsError.textContent = '';
@@ -162,7 +161,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let isValid = true;
     fieldNames.forEach((name) => {
       if (!payload[name]) {
-        showFieldError(name, 'Обязательное поле');
+        showFieldError(name, 'Обязательное поле не заполнено');
         isValid = false;
       }
     });
@@ -174,8 +173,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     if (!isValid) {
       errorAlertText.textContent =
-        'Тикет не создан: заполните все обязательные поля. Введённые данные и вложения сохранены в форме.';
+        'Тикет не создан: заполните обязательные поля. Остальные введённые сведения и вложения сохранены в форме.';
       errorAlert.hidden = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 

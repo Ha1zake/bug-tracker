@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     ]);
 
     const roleLabel = formatRole(project.role);
-    const membersById = new Map(members.map((m) => [m.userId, m]));
+    const membersById = buildMembersMap(members);
     const manager = members.find((m) => m.role === 'MANAGER');
 
     document.title = `${project.name} — Баг-трекер`;
@@ -67,7 +67,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         tr.className = 'is-clickable';
         tr.addEventListener('click', () => {
           window.location.href =
-            `ticket.html?projectId=${encodedId}&ticketId=${encodeURIComponent(ticket.id)}`;
+            `ticket.html?projectId=${encodedId}&id=${encodeURIComponent(ticket.id)}`;
         });
 
         const titleTd = document.createElement('td');
@@ -75,16 +75,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         titleTd.textContent = ticket.title;
 
         const priorityTd = document.createElement('td');
-        const priorityBadge = document.createElement('span');
-        priorityBadge.className = priorityBadgeClass(ticket.priority);
-        priorityBadge.textContent = formatPriority(ticket.priority);
-        priorityTd.appendChild(priorityBadge);
+        priorityTd.appendChild(createPriorityBadge(ticket.priority));
 
         const statusTd = document.createElement('td');
-        const statusBadge = document.createElement('span');
-        statusBadge.className = statusBadgeClass(ticket.status);
-        statusBadge.textContent = formatStatus(ticket.status);
-        statusTd.appendChild(statusBadge);
+        statusTd.appendChild(createStatusBadge(ticket.status));
 
         const assigneeTd = document.createElement('td');
         const assignee = ticket.assigneeId ? membersById.get(ticket.assigneeId) : null;
@@ -106,8 +100,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.getElementById('manager-danger-zone').hidden = false;
 
       const inviteData = await apiRequest(`/api/projects/${encodedId}/invite-code`);
-      const inviteValueEl = document.getElementById('invite-code-value');
-      inviteValueEl.textContent = inviteData.inviteCode;
+      document.getElementById('invite-code-value').textContent = inviteData.inviteCode;
       document.getElementById('invite-code-card').hidden = false;
 
       const copyBtn = document.getElementById('copy-invite-btn');
@@ -123,6 +116,8 @@ document.addEventListener('DOMContentLoaded', async () => {
           window.prompt('Скопируйте код приглашения:', inviteData.inviteCode);
         }
       });
+    } else {
+      document.getElementById('project-top-grid').classList.add('two-col--single');
     }
 
     projectView.hidden = false;

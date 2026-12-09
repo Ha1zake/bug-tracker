@@ -7,56 +7,56 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a href="home.html" class="sidebar-brand">Баг-трекер</a>
-      <nav class="sidebar-nav" aria-label="Основная навигация">
-        <a href="home.html" class="sidebar-link">Главная</a>
-      </nav>
-      <p class="sidebar-section-title">Мои проекты</p>
-      <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
-    </aside>
-
-    <div class="app-main">
-      <header class="topbar">
+  <div class="app-shell">
+    <header class="app-header">
+      <a href="home.html" class="brand">Баг-трекер</a>
+      <div class="header-right">
+        <a href="notifications.html" id="topbar-notif-link" class="topbar-notif">
+          Уведомления <span id="topbar-notif-badge" class="notif-badge notif-badge--zero">0</span>
+        </a>
         <span id="current-user-name" class="topbar-user"></span>
-        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">
-          Выйти
-        </button>
-      </header>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">Выйти</button>
+      </div>
+    </header>
 
-      <main class="content">
-        <div id="page-error" class="alert alert--error" role="alert" hidden>
-          <span class="alert-title">Не удалось загрузить участников</span>
-          <span id="page-error-text"></span>
-        </div>
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+          <a href="home.html" class="sidebar-link" data-nav="home">Главная</a>
+          <a href="notifications.html" class="sidebar-link" data-nav="notifications">Уведомления</a>
+        </nav>
+        <p class="sidebar-section-title">Мои проекты</p>
+        <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+      </aside>
 
-        <div id="members-view" hidden>
-          <p class="breadcrumbs">
-            <a href="home.html">Главная</a> /
-            <a id="breadcrumb-project-link" href="#"></a> /
-            Участники
-          </p>
-
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Участники и роли</h1>
-              <p id="project-subtitle" class="page-subtitle"></p>
-            </div>
+      <div class="app-main">
+        <main class="content">
+          <div id="page-error" class="alert alert--error" role="alert" hidden>
+            <span class="alert-title">Не удалось загрузить участников</span>
+            <span id="page-error-text"></span>
           </div>
 
-          <nav class="tabs" aria-label="Разделы проекта">
-            <a id="tab-overview" href="#" class="tab-item">Обзор</a>
-            <a id="tab-tickets" href="#" class="tab-item">Тикеты</a>
-            <a id="tab-members" href="#" class="tab-item is-active">Участники</a>
-          </nav>
+          <div id="members-view" hidden>
+            <p class="breadcrumbs">
+              <a href="home.html">Главная</a> /
+              <a id="breadcrumb-project-link" href="#"></a> /
+              Участники
+            </p>
 
-          <div class="two-col">
-            <section class="panel">
-              <div class="panel-header-row">
-                <h2 class="panel-title">Участники проекта</h2>
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Участники и роли</h1>
+                <p id="project-subtitle" class="page-subtitle"></p>
               </div>
+            </div>
 
+            <nav class="tabs" aria-label="Разделы проекта">
+              <a id="tab-overview" href="#" class="tab-item">Обзор</a>
+              <a id="tab-tickets" href="#" class="tab-item">Тикеты</a>
+              <a id="tab-members" href="#" class="tab-item is-active">Участники</a>
+            </nav>
+
+            <div class="page-section-alerts">
               <div id="members-alert-error" class="alert alert--error" role="alert" hidden>
                 <span class="alert-title">Ошибка сохранения</span>
                 <span id="members-alert-error-text"></span>
@@ -66,72 +66,91 @@
                 <span class="alert-title">Изменения сохранены</span>
                 <span>Роли участников обновлены.</span>
               </div>
+            </div>
 
-              <div class="form-group">
-                <input
-                  id="member-search"
-                  class="form-input form-input--sm"
-                  type="search"
-                  placeholder="Поиск по имени участника"
-                />
-              </div>
+            <div class="two-col">
+              <section class="panel">
+                <div class="panel-header-row">
+                  <h2 class="panel-title">Участники проекта</h2>
+                </div>
 
-              <div class="table-wrap">
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>Участник</th>
-                      <th>Роль в проекте</th>
-                    </tr>
-                  </thead>
-                  <tbody id="members-table-body"></tbody>
-                </table>
-              </div>
+                <div class="form-group">
+                  <input
+                    id="member-search"
+                    class="form-input form-input--sm"
+                    type="search"
+                    placeholder="Поиск по имени участника"
+                  />
+                </div>
 
-              <div id="roles-actions" class="form-actions" hidden>
-                <button type="button" id="save-roles-btn" class="btn btn--primary" disabled>
-                  Сохранить изменения ролей
-                </button>
-                <button type="button" id="cancel-roles-btn" class="btn btn--secondary" disabled>
-                  Отмена
-                </button>
-              </div>
-            </section>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Участник</th>
+                        <th>Роль в проекте</th>
+                      </tr>
+                    </thead>
+                    <tbody id="members-table-body"></tbody>
+                  </table>
+                </div>
 
-            <aside class="panel">
-              <h2 class="panel-title">Роли в проекте</h2>
+                <div id="roles-actions" class="form-actions" hidden>
+                  <button type="button" id="save-roles-btn" class="btn btn--primary" disabled>
+                    Сохранить изменения ролей
+                  </button>
+                  <button type="button" id="cancel-roles-btn" class="btn btn--secondary" disabled>
+                    Отмена
+                  </button>
+                </div>
+              </section>
 
-              <div class="role-doc-item">
-                <p class="role-doc-title">Участник</p>
-                <p class="role-doc-desc">
-                  Просматривает проект, список тикетов и команду.
-                </p>
-              </div>
+              <aside class="side-stack">
+                <section class="panel">
+                  <h2 class="panel-title">Роли в проекте</h2>
 
-              <div class="role-doc-item">
-                <p class="role-doc-title">Разработчик</p>
-                <p class="role-doc-desc">
-                  Может брать свободные новые тикеты в работу.
-                </p>
-              </div>
+                  <div class="role-doc-item">
+                    <p class="role-doc-title">Участник</p>
+                    <p class="role-doc-desc">
+                      Читает описание проекта, тикеты, историю исправлений и вложения.
+                    </p>
+                  </div>
 
-              <div class="role-doc-item">
-                <p class="role-doc-title">Тестировщик</p>
-                <p class="role-doc-desc">
-                  Создаёт баг-тикеты и задаёт их приоритет.
-                </p>
-              </div>
+                  <div class="role-doc-item">
+                    <p class="role-doc-title">Разработчик</p>
+                    <p class="role-doc-desc">
+                      Берёт свободные тикеты. Исполнитель исправляет, передаёт на проверку и дорабатывает.
+                    </p>
+                  </div>
 
-              <div class="role-doc-item">
-                <p class="role-doc-title">Руководитель</p>
-                <p class="role-doc-desc">
-                  Полный доступ: управление проектом, кодом приглашения, ролями команды и назначением исполнителей. Сменить руководителя нельзя.
-                </p>
-              </div>
-            </aside>
+                  <div class="role-doc-item">
+                    <p class="role-doc-title">Тестировщик</p>
+                    <p class="role-doc-desc">
+                      Создаёт тикеты и задаёт приоритет. Проверяет, закрывает или возвращает с причиной.
+                    </p>
+                  </div>
+
+                  <div class="role-doc-item">
+                    <p class="role-doc-title">Руководитель</p>
+                    <p class="role-doc-desc">
+                      Все эти права, а также управление проектом, командой, назначением исполнителей и дедлайнами.
+                    </p>
+                  </div>
+                </section>
+
+                <section class="panel">
+                  <h2 class="panel-title">Правила изменений</h2>
+                  <ul class="help-list">
+                    <li>Руководителя проекта нельзя лишить его роли.</li>
+                    <li>История действий и тикетов сохраняется при смене роли.</li>
+                    <li>Участники автоматически получают уведомление при изменении своей роли.</li>
+                  </ul>
+                </section>
+              </aside>
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   </div>
 

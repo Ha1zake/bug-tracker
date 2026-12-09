@@ -7,92 +7,100 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a href="home.html" class="sidebar-brand">Баг-трекер</a>
-      <nav class="sidebar-nav" aria-label="Основная навигация">
-        <a href="home.html" class="sidebar-link">Главная</a>
-      </nav>
-      <p class="sidebar-section-title">Мои проекты</p>
-      <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
-    </aside>
-
-    <div class="app-main">
-      <header class="topbar">
+  <div class="app-shell">
+    <header class="app-header">
+      <a href="home.html" class="brand">Баг-трекер</a>
+      <div class="header-right">
+        <a href="notifications.html" id="topbar-notif-link" class="topbar-notif">
+          Уведомления <span id="topbar-notif-badge" class="notif-badge notif-badge--zero">0</span>
+        </a>
         <span id="current-user-name" class="topbar-user"></span>
-        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">
-          Выйти
-        </button>
-      </header>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">Выйти</button>
+      </div>
+    </header>
 
-      <main class="content">
-        <div id="page-error" class="alert alert--error" role="alert" hidden>
-          <span class="alert-title">Доступ ограничен</span>
-          <span id="page-error-text"></span>
-        </div>
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+          <a href="home.html" class="sidebar-link" data-nav="home">Главная</a>
+          <a href="notifications.html" class="sidebar-link" data-nav="notifications">Уведомления</a>
+        </nav>
+        <p class="sidebar-section-title">Мои проекты</p>
+        <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+      </aside>
 
-        <div id="edit-view" hidden>
-          <p class="breadcrumbs">
-            <a href="home.html">Главная</a> /
-            <a id="breadcrumb-project-link" href="#"></a> /
-            Редактирование
-          </p>
-
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Редактирование проекта</h1>
-              <p id="project-subtitle" class="page-subtitle"></p>
-            </div>
+      <div class="app-main">
+        <main class="content">
+          <div id="page-error" class="alert alert--error" role="alert" hidden>
+            <span class="alert-title">Доступ ограничен</span>
+            <span id="page-error-text"></span>
           </div>
 
-          <section class="panel panel--narrow">
-            <h2 class="panel-title">Основные сведения</h2>
+          <div id="edit-view" hidden>
+            <p class="breadcrumbs">
+              <a href="home.html">Главная</a> /
+              <a id="breadcrumb-project-link" href="#"></a> /
+              Редактирование
+            </p>
 
-            <div id="form-error-alert" class="alert alert--error" role="alert" hidden>
-              <span class="alert-title">Проверьте данные</span>
-              <span id="form-error-text"></span>
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Редактирование проекта</h1>
+                <p id="project-subtitle" class="page-subtitle"></p>
+              </div>
             </div>
 
-            <form id="edit-project-form" novalidate>
-              <div class="form-group">
-                <div class="label-row">
-                  <label class="form-label" for="name">Название проекта *</label>
-                  <span class="field-error" id="error-name"></span>
-                </div>
-                <input
-                  class="form-input"
-                  type="text"
-                  id="name"
-                  name="name"
-                  maxlength="120"
-                  required
-                />
+            <div class="page-section-alerts">
+              <div id="form-error-alert" class="alert alert--error" role="alert" hidden>
+                <span class="alert-title">Проверьте данные</span>
+                <span id="form-error-text"></span>
               </div>
+            </div>
 
-              <div class="form-group">
-                <div class="label-row">
-                  <label class="form-label" for="description">Описание проекта</label>
-                  <span class="field-error" id="error-description"></span>
-                </div>
-                <textarea
-                  class="form-textarea"
-                  id="description"
-                  name="description"
-                ></textarea>
-              </div>
+            <section class="panel">
+              <h2 class="panel-title">Основные сведения</h2>
 
-              <div class="form-actions">
-                <button type="submit" id="submit-btn" class="btn btn--primary">
-                  Сохранить изменения
-                </button>
-                <a id="cancel-link" href="home.html" class="btn btn--secondary">
-                  Отмена
-                </a>
-              </div>
-            </form>
-          </section>
-        </div>
-      </main>
+              <form id="edit-project-form" novalidate>
+                <div class="form-group">
+                  <div class="label-row">
+                    <label class="form-label" for="name">Название проекта *</label>
+                    <span class="field-error" id="error-name"></span>
+                  </div>
+                  <input
+                    class="form-input"
+                    type="text"
+                    id="name"
+                    name="name"
+                    maxlength="120"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label class="form-label" for="description">Описание проекта</label>
+                    <span class="field-error" id="error-description"></span>
+                  </div>
+                  <textarea
+                    class="form-textarea"
+                    id="description"
+                    name="description"
+                  ></textarea>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" id="submit-btn" class="btn btn--primary">
+                    Сохранить изменения
+                  </button>
+                  <a id="cancel-link" href="home.html" class="btn btn--secondary">
+                    Отмена
+                  </a>
+                </div>
+              </form>
+            </section>
+          </div>
+        </main>
+      </div>
     </div>
   </div>
 

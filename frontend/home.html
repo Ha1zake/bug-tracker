@@ -7,58 +7,44 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a href="home.html" class="sidebar-brand">Баг-трекер</a>
-      <nav class="sidebar-nav" aria-label="Основная навигация">
-        <a href="home.html" class="sidebar-link is-active">Главная</a>
-      </nav>
-      <p class="sidebar-section-title">Мои проекты</p>
-      <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
-    </aside>
-
-    <div class="app-main">
-      <header class="topbar">
+  <div class="app-shell">
+    <header class="app-header">
+      <a href="home.html" class="brand">Баг-трекер</a>
+      <div class="header-right">
+        <a href="notifications.html" id="topbar-notif-link" class="topbar-notif">
+          Уведомления <span id="topbar-notif-badge" class="notif-badge notif-badge--zero">0</span>
+        </a>
         <span id="current-user-name" class="topbar-user"></span>
-        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">
-          Выйти
-        </button>
-      </header>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">Выйти</button>
+      </div>
+    </header>
 
-      <main class="content">
-        <p class="breadcrumbs">Главная</p>
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+          <a href="home.html" class="sidebar-link is-active" data-nav="home">Главная</a>
+          <a href="notifications.html" class="sidebar-link" data-nav="notifications">Уведомления</a>
+        </nav>
+        <p class="sidebar-section-title">Мои проекты</p>
+        <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+      </aside>
 
-        <div class="page-header">
-          <div>
-            <h1 id="greeting-title" class="page-title">Здравствуйте</h1>
-            <p class="page-subtitle">Ваши проекты и последние события команды</p>
+      <div class="app-main">
+        <main class="content">
+          <p class="breadcrumbs">Главная</p>
+
+          <div class="page-header">
+            <div>
+              <h1 id="greeting-title" class="page-title">Здравствуйте</h1>
+              <p class="page-subtitle">Ваши проекты и последние события команды</p>
+            </div>
+            <div class="header-actions">
+              <a href="project-create.html" class="btn btn--primary">+ Создать проект</a>
+              <a href="project-join.html" class="btn btn--secondary">Присоединиться по коду</a>
+            </div>
           </div>
-          <div class="header-actions">
-            <a href="project-create.html" class="btn btn--primary">+ Создать проект</a>
-            <a href="project-join.html" class="btn btn--secondary">Присоединиться по коду</a>
-          </div>
-        </div>
 
-        <h2 class="section-heading">
-          Мои проекты
-          <span id="projects-count" class="count-pill">0</span>
-        </h2>
-
-        <div id="projects-empty" class="empty-state" hidden>
-          <h3 class="empty-state-title">У вас пока нет проектов</h3>
-          <p class="empty-state-text">
-            Создайте проект или присоединитесь к команде по коду с помощью кнопок выше.
-          </p>
-          <div class="header-actions" style="justify-content: center;">
-            <a href="project-create.html" class="btn btn--primary">+ Создать проект</a>
-            <a href="project-join.html" class="btn btn--secondary">Присоединиться по коду</a>
-          </div>
-        </div>
-
-        <div id="projects-grid" class="project-grid"></div>
-
-        <div class="dashboard-grid">
-          <section>
+          <section class="dashboard-section">
             <h2 class="section-heading">
               Мои тикеты
               <span id="my-tickets-count" class="count-pill">0</span>
@@ -69,21 +55,43 @@
             <div id="my-tickets-list" class="compact-list"></div>
           </section>
 
-          <section>
-            <div class="panel-header" style="margin-bottom: 16px;">
-              <h2 class="section-heading" style="margin-bottom: 0;">
-                Новые уведомления
-                <span id="unread-notifs-count" class="count-pill">0</span>
+          <div class="dashboard-grid">
+            <section>
+              <h2 class="section-heading">
+                Мои проекты
+                <span id="projects-count" class="count-pill">0</span>
               </h2>
-              <a href="notifications.html" class="text-link">Все уведомления →</a>
-            </div>
-            <div id="unread-notifs-empty" class="panel" hidden>
-              <p class="page-subtitle">Новых уведомлений нет.</p>
-            </div>
-            <div id="unread-notifs-list" class="compact-list"></div>
-          </section>
-        </div>
-      </main>
+
+              <div id="projects-empty" class="empty-state" hidden>
+                <h3 class="empty-state-title">У вас пока нет проектов</h3>
+                <p class="empty-state-text">
+                  Создайте проект или присоединитесь к команде по коду с помощью кнопок выше.
+                </p>
+                <div class="header-actions" style="justify-content: center;">
+                  <a href="project-create.html" class="btn btn--primary">+ Создать проект</a>
+                  <a href="project-join.html" class="btn btn--secondary">Присоединиться по коду</a>
+                </div>
+              </div>
+
+              <div id="projects-grid" class="project-stack"></div>
+            </section>
+
+            <section>
+              <div class="panel-header" style="margin-bottom: 14px;">
+                <h2 class="section-heading" style="margin-bottom: 0;">
+                  Новые уведомления
+                  <span id="unread-notifs-count" class="count-pill">0</span>
+                </h2>
+                <a href="notifications.html" class="text-link">Все уведомления →</a>
+              </div>
+              <div id="unread-notifs-empty" class="panel" hidden>
+                <p class="page-subtitle">Новых уведомлений нет.</p>
+              </div>
+              <div id="unread-notifs-list" class="compact-list"></div>
+            </section>
+          </div>
+        </main>
+      </div>
     </div>
   </div>
 

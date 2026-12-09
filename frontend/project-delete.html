@@ -7,64 +7,71 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a href="home.html" class="sidebar-brand">Баг-трекер</a>
-      <nav class="sidebar-nav" aria-label="Основная навигация">
-        <a href="home.html" class="sidebar-link">Главная</a>
-      </nav>
-      <p class="sidebar-section-title">Мои проекты</p>
-      <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
-    </aside>
-
-    <div class="app-main">
-      <header class="topbar">
+  <div class="app-shell">
+    <header class="app-header">
+      <a href="home.html" class="brand">Баг-трекер</a>
+      <div class="header-right">
+        <a href="notifications.html" id="topbar-notif-link" class="topbar-notif">
+          Уведомления <span id="topbar-notif-badge" class="notif-badge notif-badge--zero">0</span>
+        </a>
         <span id="current-user-name" class="topbar-user"></span>
-        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">
-          Выйти
-        </button>
-      </header>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">Выйти</button>
+      </div>
+    </header>
 
-      <main class="content">
-        <div id="page-error" class="alert alert--error" role="alert" hidden>
-          <span class="alert-title">Удаление недоступно</span>
-          <span id="page-error-text"></span>
-        </div>
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+          <a href="home.html" class="sidebar-link" data-nav="home">Главная</a>
+          <a href="notifications.html" class="sidebar-link" data-nav="notifications">Уведомления</a>
+        </nav>
+        <p class="sidebar-section-title">Мои проекты</p>
+        <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+      </aside>
 
-        <div id="delete-view" hidden>
-          <p class="breadcrumbs">
-            <a href="home.html">Главная</a> /
-            <a id="breadcrumb-project-link" href="#"></a> /
-            Удаление
-          </p>
-
-          <div class="page-header">
-            <div>
-              <h1 class="page-title">Удаление проекта</h1>
-              <p id="project-subtitle" class="page-subtitle"></p>
-            </div>
+      <div class="app-main">
+        <main class="content">
+          <div id="page-error" class="alert alert--error" role="alert" hidden>
+            <span class="alert-title">Удаление недоступно</span>
+            <span id="page-error-text"></span>
           </div>
 
-          <section class="panel panel--narrow panel--danger">
-            <h2 id="confirm-title" class="panel-title"></h2>
-            <p class="page-subtitle" style="margin-bottom: 12px;">
-              Будут удалены проект и все права доступа его участников. Восстановить удалённые данные невозможно.
-            </p>
-            <p class="page-subtitle">
-              <strong>Это действие необратимо.</strong>
+          <div id="delete-view" hidden>
+            <p class="breadcrumbs">
+              <a href="home.html">Главная</a> /
+              <a id="breadcrumb-project-link" href="#"></a> /
+              Удаление
             </p>
 
-            <div class="form-actions">
-              <a id="cancel-link" href="home.html" class="btn btn--secondary">
-                Отмена
-              </a>
-              <button type="button" id="confirm-delete-btn" class="btn btn--danger">
-                Удалить проект
-              </button>
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Удаление проекта</h1>
+                <p id="project-subtitle" class="page-subtitle"></p>
+              </div>
             </div>
-          </section>
-        </div>
-      </main>
+
+            <section class="panel panel--danger">
+              <h2 id="confirm-title" class="panel-title"></h2>
+              <p class="page-subtitle" style="margin-bottom: 12px;">
+                Будут удалены проект, все его тикеты, вложения, попытки исправлений и история проверок.
+                Все участники потеряют доступ к проекту. Восстановить удалённые данные невозможно.
+              </p>
+              <p class="page-subtitle">
+                <strong>Это действие необратимо.</strong>
+              </p>
+
+              <div class="form-actions">
+                <a id="cancel-link" href="home.html" class="btn btn--secondary">
+                  Отмена
+                </a>
+                <button type="button" id="confirm-delete-btn" class="btn btn--danger">
+                  Удалить проект
+                </button>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
     </div>
   </div>
 

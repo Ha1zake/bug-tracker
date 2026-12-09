@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const projectId = getQueryParam('projectId');
+  const projectId = getQueryParam('projectId') || getQueryParam('id');
   const ctx = await initAppShell({ activeProjectId: projectId });
   if (!ctx) return;
 
@@ -18,6 +18,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const searchInput = document.getElementById('ticket-search');
   const statusSelect = document.getElementById('filter-status');
+  const prioritySelect = document.getElementById('filter-priority');
   const assigneeSelect = document.getElementById('filter-assignee');
   const emptyEl = document.getElementById('tickets-empty');
   const tableWrap = document.getElementById('tickets-table-wrap');
@@ -30,6 +31,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   function renderList() {
     const query = searchInput.value.trim().toLowerCase();
     const statusFilter = statusSelect.value;
+    const priorityFilter = prioritySelect.value;
     const assigneeFilter = assigneeSelect.value;
 
     const filtered = tickets.filter((ticket) => {
@@ -37,6 +39,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         return false;
       }
       if (statusFilter && ticket.status !== statusFilter) {
+        return false;
+      }
+      if (priorityFilter && ticket.priority !== priorityFilter) {
         return false;
       }
       if (assigneeFilter === '__UNASSIGNED__' && ticket.assigneeId !== null) {
@@ -68,7 +73,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       tr.className = 'is-clickable';
       tr.addEventListener('click', () => {
         window.location.href =
-          `ticket.html?projectId=${encodedId}&ticketId=${encodeURIComponent(ticket.id)}`;
+          `ticket.html?projectId=${encodedId}&id=${encodeURIComponent(ticket.id)}`;
       });
 
       const titleTd = document.createElement('td');
@@ -76,16 +81,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       titleTd.textContent = ticket.title;
 
       const priorityTd = document.createElement('td');
-      const priorityBadge = document.createElement('span');
-      priorityBadge.className = priorityBadgeClass(ticket.priority);
-      priorityBadge.textContent = formatPriority(ticket.priority);
-      priorityTd.appendChild(priorityBadge);
+      priorityTd.appendChild(createPriorityBadge(ticket.priority));
 
       const statusTd = document.createElement('td');
-      const statusBadge = document.createElement('span');
-      statusBadge.className = statusBadgeClass(ticket.status);
-      statusBadge.textContent = formatStatus(ticket.status);
-      statusTd.appendChild(statusBadge);
+      statusTd.appendChild(createStatusBadge(ticket.status));
 
       const assigneeTd = document.createElement('td');
       const assignee = ticket.assigneeId ? membersById.get(ticket.assigneeId) : null;
@@ -110,7 +109,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     ]);
 
     tickets = loadedTickets;
-    membersById = new Map(members.map((m) => [m.userId, m]));
+    membersById = buildMembersMap(members);
 
     document.title = `Тикеты · ${project.name} — Баг-трекер`;
     const breadcrumbLink = document.getElementById('breadcrumb-project-link');
@@ -160,5 +159,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   searchInput.addEventListener('input', renderList);
   statusSelect.addEventListener('change', renderList);
+  prioritySelect.addEventListener('change', renderList);
   assigneeSelect.addEventListener('change', renderList);
 });

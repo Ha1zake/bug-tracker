@@ -7,82 +7,101 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a href="home.html" class="sidebar-brand">Баг-трекер</a>
-      <nav class="sidebar-nav" aria-label="Основная навигация">
-        <a href="home.html" class="sidebar-link">Главная</a>
-        <a href="notifications.html" class="sidebar-link is-active">Уведомления</a>
-      </nav>
-      <p class="sidebar-section-title">Мои проекты</p>
-      <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
-    </aside>
-
-    <div class="app-main">
-      <header class="topbar">
+  <div class="app-shell">
+    <header class="app-header">
+      <a href="home.html" class="brand">Баг-трекер</a>
+      <div class="header-right">
+        <a href="notifications.html" id="topbar-notif-link" class="topbar-notif">
+          Уведомления <span id="topbar-notif-badge" class="notif-badge notif-badge--zero">0</span>
+        </a>
         <span id="current-user-name" class="topbar-user"></span>
-        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">
-          Выйти
-        </button>
-      </header>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">Выйти</button>
+      </div>
+    </header>
 
-      <main class="content">
-        <p class="breadcrumbs">
-          <a href="home.html">Главная</a> / Уведомления
-        </p>
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+          <a href="home.html" class="sidebar-link" data-nav="home">Главная</a>
+          <a href="notifications.html" class="sidebar-link is-active" data-nav="notifications">Уведомления</a>
+        </nav>
+        <p class="sidebar-section-title">Мои проекты</p>
+        <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+      </aside>
 
-        <div class="page-header">
-          <div>
-            <h1 class="page-title">Уведомления</h1>
-            <p class="page-subtitle">События ваших проектов, задания и изменения ролей</p>
-          </div>
-          <button type="button" id="mark-all-btn" class="btn btn--secondary" hidden>
-            Отметить все прочитанными
-          </button>
-        </div>
+      <div class="app-main">
+        <main class="content">
+          <p class="breadcrumbs">
+            <a href="home.html">Главная</a> / Уведомления
+          </p>
 
-        <section class="panel">
-          <div id="notif-error" class="alert alert--error" role="alert" hidden>
-            <span class="alert-title">Ошибка</span>
-            <span id="notif-error-text"></span>
-          </div>
-
-          <div class="notif-toolbar">
-            <div class="notif-tabs" role="tablist">
-              <button type="button" id="tab-all" class="notif-tab is-active">
-                Все (<span id="count-all">0</span>)
-              </button>
-              <button type="button" id="tab-unread" class="notif-tab">
-                Непрочитанные (<span id="count-unread">0</span>)
-              </button>
-            </div>
-
-            <div class="header-actions">
-              <select id="filter-project" class="form-select" style="width: auto; min-width: 180px;">
-                <option value="">Все мои проекты</option>
-              </select>
-              <select id="filter-type" class="form-select" style="width: auto; min-width: 210px;">
-                <option value="">Все события</option>
-                <option value="TICKET_CREATED">Новый баг-тикет</option>
-                <option value="TICKET_ASSIGNED">Назначено задание</option>
-                <option value="FIX_ACCEPTED">Исправление принято</option>
-                <option value="FIX_RETURNED">Возврат на доработку</option>
-                <option value="ROLE_CHANGED">Изменение роли</option>
-              </select>
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Уведомления</h1>
+              <p class="page-subtitle">События ваших проектов, задания и изменения ролей</p>
             </div>
           </div>
 
-          <div id="notif-empty" class="empty-state" hidden>
-            <h3 class="empty-state-title">Уведомлений нет</h3>
-            <p class="empty-state-text">
-              Здесь появятся новые тикеты, назначения и изменения ролей в ваших проектах.
-            </p>
+          <div class="page-section-alerts">
+            <div id="notif-error" class="alert alert--error" role="alert" hidden>
+              <span class="alert-title">Ошибка</span>
+              <span id="notif-error-text"></span>
+            </div>
           </div>
 
-          <div id="notif-list" class="notif-list"></div>
-          <p id="notif-footer" class="form-hint" style="margin-top: 14px;"></p>
-        </section>
-      </main>
+          <section class="panel">
+            <div class="notif-controls">
+              <div class="notif-controls-left">
+                <div class="notif-tabs" role="tablist">
+                  <button type="button" id="tab-all" class="notif-tab is-active">
+                    Все <span id="count-all">0</span>
+                  </button>
+                  <button type="button" id="tab-unread" class="notif-tab">
+                    Непрочитанные <span id="count-unread">0</span>
+                  </button>
+                </div>
+
+                <div class="filter-field">
+                  <label for="filter-project">Проект</label>
+                  <select id="filter-project" class="form-select form-select--sm" style="min-width: 200px;">
+                    <option value="">Все мои проекты</option>
+                  </select>
+                </div>
+
+                <div class="filter-field">
+                  <label for="filter-type">Тип события</label>
+                  <select id="filter-type" class="form-select form-select--sm" style="min-width: 220px;">
+                    <option value="">Все события</option>
+                    <option value="TICKET_CREATED">Новый баг-тикет</option>
+                    <option value="TICKET_ASSIGNED">Назначено задание</option>
+                    <option value="FIX_ACCEPTED">Исправление принято</option>
+                    <option value="FIX_RETURNED">Возврат на доработку</option>
+                    <option value="ROLE_CHANGED">Изменение роли</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="button" id="mark-all-btn" class="btn btn--secondary btn--sm" hidden>
+                Отметить все прочитанными
+              </button>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2 class="panel-title">Последние события</h2>
+
+            <div id="notif-empty" class="empty-state" hidden>
+              <h3 class="empty-state-title">Уведомлений нет</h3>
+              <p class="empty-state-text">
+                Здесь появятся новые тикеты, назначения и изменения ролей в ваших проектах.
+              </p>
+            </div>
+
+            <div id="notif-list" class="notif-feed"></div>
+            <p id="notif-footer" class="form-hint" style="margin-top: 16px;"></p>
+          </section>
+        </main>
+      </div>
     </div>
   </div>
 

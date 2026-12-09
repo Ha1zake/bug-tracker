@@ -1,14 +1,19 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  const ctx = await initAppShell();
+  const ctx = await initAppShell({ activeNav: 'home' });
   if (!ctx) return;
 
   const { user, projects, notifications } = ctx;
-  const projectsMap = new Map();
-  projects.forEach((p) => projectsMap.set(p.id, p.name));
+  const projectsMap = new Map(projects.map((p) => [p.id, p.name]));
 
   document.getElementById('greeting-title').textContent =
     `Здравствуйте, ${user.displayName}`;
   document.getElementById('projects-count').textContent = String(projects.length);
+
+  const ticketBatches = await Promise.all(
+    projects.map((p) =>
+      apiRequest(`/api/projects/${encodeURIComponent(p.id)}/tickets`).catch(() => [])
+    )
+  );
 
   const emptyEl = document.getElementById('projects-empty');
   const gridEl = document.getElementById('projects-grid');
@@ -16,7 +21,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (projects.length === 0) {
     emptyEl.hidden = false;
   } else {
-    projects.forEach((project) => {
+    projects.forEach((project, idx) => {
+      const projTickets = ticketBatches[idx] || [];
+      const inProgress = projTickets.filter((t) => t.status === 'IN_PROGRESS').length;
+
       const card = document.createElement('article');
       card.className = 'project-card';
 
@@ -30,7 +38,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const badge = document.createElement('span');
       badge.className = 'role-badge';
-      badge.textContent = formatRole(project.role);
+      badge.textContent = `Ваша роль: ${formatRole(project.role)}`;
 
       top.append(title, badge);
       body.appendChild(top);
@@ -43,12 +51,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       const footer = document.createElement('div');
       footer.className = 'project-card-footer';
 
+      const stats = document.createElement('span');
+      stats.textContent = `Тикетов: ${projTickets.length} · В разработке: ${inProgress}`;
+
       const openLink = document.createElement('a');
       openLink.className = 'text-link';
       openLink.href = `project.html?id=${encodeURIComponent(project.id)}`;
       openLink.textContent = 'Открыть проект →';
 
-      footer.appendChild(openLink);
+      footer.append(stats, openLink);
       card.append(body, footer);
       gridEl.appendChild(card);
     });
@@ -56,12 +67,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const myTicketsList = document.getElementById('my-tickets-list');
   const myTicketsEmpty = document.getElementById('my-tickets-empty');
-
-  const ticketBatches = await Promise.all(
-    projects.map((p) =>
-      apiRequest(`/api/projects/${encodeURIComponent(p.id)}/tickets`).catch(() => [])
-    )
-  );
 
   const myTickets = ticketBatches
     .flat()
@@ -85,19 +90,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       const meta = document.createElement('p');
       meta.className = 'compact-item-meta';
       const projName = projectsMap.get(ticket.projectId) || 'Проект';
-      meta.textContent = `${projName} · Дедлайн: ${formatDate(ticket.dueDate)}`;
+      meta.textContent = `${projName} · Исполнитель: ${user.displayName} · Дедлайн: ${formatDate(ticket.dueDate)}`;
 
       info.append(title, meta);
 
       const right = document.createElement('div');
-      right.style.display = 'flex';
-      right.style.flexDirection = 'column';
-      right.style.alignItems = 'flex-end';
-      right.style.gap = '6px';
-
-      right.appendChild(
-        createPill(formatStatus(ticket.status), `status-${ticket.status}`)
-      );
+      right.className = 'compact-item-right';
+      right.appendChild(createStatusBadge(ticket.status));
 
       const link = document.createElement('a');
       link.className = 'text-link';
@@ -131,16 +130,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const meta = document.createElement('p');
       meta.className = 'compact-item-meta';
-      meta.textContent = n.message;
+      meta.textContent = `${n.message} · ${projectsMap.get(n.projectId) || 'Проект'}`;
 
       info.append(title, meta);
 
-      const link = document.createElement('a');
-      link.className = 'text-link';
-      link.style.whiteSpace = 'nowrap';
       const targetUrl = n.ticketId
         ? `ticket.html?projectId=${encodeURIComponent(n.projectId)}&id=${encodeURIComponent(n.ticketId)}`
         : `project.html?id=${encodeURIComponent(n.projectId)}`;
+
+      const link = document.createElement('a');
+      link.className = 'text-link';
       link.href = targetUrl;
       link.textContent = 'Открыть →';
       link.addEventListener('click', async (event) => {

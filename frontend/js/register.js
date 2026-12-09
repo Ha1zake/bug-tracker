@@ -1,11 +1,9 @@
 document.addEventListener('DOMContentLoaded', async () => {
-  // Если пользователь уже авторизован — сразу перенаправляем на главную
   try {
     await apiRequest('/api/auth/me');
     window.location.replace('home.html');
     return;
   } catch (e) {
-    // Не авторизован — показываем форму регистрации
   }
 
   const form = document.getElementById('register-form');

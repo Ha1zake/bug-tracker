@@ -7,83 +7,91 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a href="home.html" class="sidebar-brand">Баг-трекер</a>
-      <nav class="sidebar-nav" aria-label="Основная навигация">
-        <a href="home.html" class="sidebar-link">Главная</a>
-      </nav>
-      <p class="sidebar-section-title">Мои проекты</p>
-      <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
-    </aside>
-
-    <div class="app-main">
-      <header class="topbar">
+  <div class="app-shell">
+    <header class="app-header">
+      <a href="home.html" class="brand">Баг-трекер</a>
+      <div class="header-right">
+        <a href="notifications.html" id="topbar-notif-link" class="topbar-notif">
+          Уведомления <span id="topbar-notif-badge" class="notif-badge notif-badge--zero">0</span>
+        </a>
         <span id="current-user-name" class="topbar-user"></span>
-        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">
-          Выйти
-        </button>
-      </header>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">Выйти</button>
+      </div>
+    </header>
 
-      <main class="content">
-        <p class="breadcrumbs">
-          <a href="home.html">Главная</a> / Создать проект
-        </p>
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+          <a href="home.html" class="sidebar-link" data-nav="home">Главная</a>
+          <a href="notifications.html" class="sidebar-link" data-nav="notifications">Уведомления</a>
+        </nav>
+        <p class="sidebar-section-title">Мои проекты</p>
+        <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+      </aside>
 
-        <div class="page-header">
-          <div>
-            <h1 class="page-title">Создать проект</h1>
-            <p class="page-subtitle">Соберите команду и отслеживайте баги в одном месте</p>
+      <div class="app-main">
+        <main class="content">
+          <p class="breadcrumbs">
+            <a href="home.html">Главная</a> / Создать проект
+          </p>
+
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Создать проект</h1>
+              <p class="page-subtitle">Соберите команду и отслеживайте баги в одном месте</p>
+            </div>
           </div>
-        </div>
 
-        <section class="panel panel--narrow">
-          <h2 class="panel-title">Сведения о проекте</h2>
-
-          <div id="form-error-alert" class="alert alert--error" role="alert" hidden>
-            <span class="alert-title">Проверьте данные</span>
-            <span id="form-error-text"></span>
+          <div class="page-section-alerts">
+            <div id="form-error-alert" class="alert alert--error" role="alert" hidden>
+              <span class="alert-title">Проверьте данные</span>
+              <span id="form-error-text"></span>
+            </div>
           </div>
 
-          <form id="create-project-form" novalidate>
-            <div class="form-group">
-              <div class="label-row">
-                <label class="form-label" for="name">Название проекта *</label>
-                <span class="field-error" id="error-name"></span>
-              </div>
-              <input
-                class="form-input"
-                type="text"
-                id="name"
-                name="name"
-                placeholder="Личный кабинет"
-                maxlength="120"
-                required
-              />
-            </div>
+          <section class="panel">
+            <h2 class="panel-title">Сведения о проекте</h2>
 
-            <div class="form-group">
-              <div class="label-row">
-                <label class="form-label" for="description">Описание проекта</label>
-                <span class="field-error" id="error-description"></span>
+            <form id="create-project-form" novalidate>
+              <div class="form-group">
+                <div class="label-row">
+                  <label class="form-label" for="name">Название проекта *</label>
+                  <span class="field-error" id="error-name"></span>
+                </div>
+                <input
+                  class="form-input"
+                  type="text"
+                  id="name"
+                  name="name"
+                  placeholder="Личный кабинет"
+                  maxlength="120"
+                  required
+                />
               </div>
-              <textarea
-                class="form-textarea"
-                id="description"
-                name="description"
-                placeholder="Веб-приложение для клиентов: профиль пользователя, настройки и история заказов."
-              ></textarea>
-            </div>
 
-            <div class="form-actions">
-              <button type="submit" id="submit-btn" class="btn btn--primary">
-                Создать проект
-              </button>
-              <a href="home.html" class="btn btn--secondary">Отмена</a>
-            </div>
-          </form>
-        </section>
-      </main>
+              <div class="form-group">
+                <div class="label-row">
+                  <label class="form-label" for="description">Описание проекта</label>
+                  <span class="field-error" id="error-description"></span>
+                </div>
+                <textarea
+                  class="form-textarea"
+                  id="description"
+                  name="description"
+                  placeholder="Веб-приложение для клиентов: профиль пользователя, настройки и история заказов."
+                ></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="submit-btn" class="btn btn--primary">
+                  Создать проект
+                </button>
+                <a href="home.html" class="btn btn--secondary">Отмена</a>
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
     </div>
   </div>
 

@@ -7,73 +7,81 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
-  <div class="app-layout">
-    <aside class="sidebar">
-      <a href="home.html" class="sidebar-brand">Баг-трекер</a>
-      <nav class="sidebar-nav" aria-label="Основная навигация">
-        <a href="home.html" class="sidebar-link">Главная</a>
-      </nav>
-      <p class="sidebar-section-title">Мои проекты</p>
-      <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
-    </aside>
-
-    <div class="app-main">
-      <header class="topbar">
+  <div class="app-shell">
+    <header class="app-header">
+      <a href="home.html" class="brand">Баг-трекер</a>
+      <div class="header-right">
+        <a href="notifications.html" id="topbar-notif-link" class="topbar-notif">
+          Уведомления <span id="topbar-notif-badge" class="notif-badge notif-badge--zero">0</span>
+        </a>
         <span id="current-user-name" class="topbar-user"></span>
-        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">
-          Выйти
-        </button>
-      </header>
+        <button type="button" id="logout-btn" class="btn btn--secondary btn--sm">Выйти</button>
+      </div>
+    </header>
 
-      <main class="content">
-        <p class="breadcrumbs">
-          <a href="home.html">Главная</a> / Присоединиться по коду
-        </p>
+    <div class="app-body">
+      <aside class="sidebar">
+        <nav class="sidebar-nav" aria-label="Основная навигация">
+          <a href="home.html" class="sidebar-link" data-nav="home">Главная</a>
+          <a href="notifications.html" class="sidebar-link" data-nav="notifications">Уведомления</a>
+        </nav>
+        <p class="sidebar-section-title">Мои проекты</p>
+        <nav id="sidebar-projects" class="sidebar-nav" aria-label="Мои проекты"></nav>
+      </aside>
 
-        <div class="page-header">
-          <div>
-            <h1 class="page-title">Присоединиться к проекту</h1>
-            <p class="page-subtitle">
-              Введите код приглашения, который вы получили от руководителя проекта
-            </p>
-          </div>
-        </div>
+      <div class="app-main">
+        <main class="content">
+          <p class="breadcrumbs">
+            <a href="home.html">Главная</a> / Присоединиться по коду
+          </p>
 
-        <section class="panel panel--narrow">
-          <div id="form-error-alert" class="alert alert--error" role="alert" hidden>
-            <span class="alert-title">Проверьте данные</span>
-            <span id="form-error-text"></span>
-          </div>
-
-          <form id="join-project-form" novalidate>
-            <div class="form-group">
-              <div class="label-row">
-                <label class="form-label" for="inviteCode">Код проекта</label>
-                <span class="field-error" id="error-inviteCode"></span>
-              </div>
-              <input
-                class="form-input"
-                type="text"
-                id="inviteCode"
-                name="inviteCode"
-                placeholder="Например: 550e8400-e29b-41d4-a716-446655440000"
-                autocomplete="off"
-                required
-              />
-              <p class="helper-text">
-                Код указан в обзоре проекта у руководителя. После вступления вам будет назначена роль «Участник».
+          <div class="page-header">
+            <div>
+              <h1 class="page-title">Присоединиться к проекту</h1>
+              <p class="page-subtitle">
+                Введите код приглашения, который вы получили от руководителя проекта
               </p>
             </div>
+          </div>
 
-            <div class="form-actions">
-              <button type="submit" id="submit-btn" class="btn btn--primary">
-                Присоединиться
-              </button>
-              <a href="home.html" class="btn btn--secondary">Отмена</a>
+          <div class="page-section-alerts">
+            <div id="form-error-alert" class="alert alert--error" role="alert" hidden>
+              <span class="alert-title">Проверьте данные</span>
+              <span id="form-error-text"></span>
             </div>
-          </form>
-        </section>
-      </main>
+          </div>
+
+          <section class="panel">
+            <form id="join-project-form" novalidate>
+              <div class="form-group">
+                <div class="label-row">
+                  <label class="form-label" for="inviteCode">Код проекта</label>
+                  <span class="field-error" id="error-inviteCode"></span>
+                </div>
+                <input
+                  class="form-input"
+                  type="text"
+                  id="inviteCode"
+                  name="inviteCode"
+                  placeholder="Например: 550e8400-e29b-41d4-a716-446655440000"
+                  autocomplete="off"
+                  required
+                />
+                <p class="helper-text">
+                  Код указан в обзоре проекта у руководителя. После вступления вам будет назначена роль «Участник».
+                </p>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" id="submit-btn" class="btn btn--primary">
+                  Присоединиться
+                </button>
+                <a href="home.html" class="btn btn--secondary">Отмена</a>
+              </div>
+            </form>
+          </section>
+        </main>
+      </div>
     </div>
   </div>
 
