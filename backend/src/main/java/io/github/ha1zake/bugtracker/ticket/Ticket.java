@@ -5,6 +5,7 @@ import io.github.ha1zake.bugtracker.user.User;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -54,6 +55,9 @@ public class Ticket {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assignee_id")
     private User assignee;
+
+    @Column(name = "due_date")
+    private LocalDate dueDate;
 
     protected Ticket() {
     }
@@ -134,6 +138,10 @@ public class Ticket {
         return assignee;
     }
 
+    public LocalDate getDueDate() {
+        return dueDate;
+    }
+
     public void submitForReview() {
         this.status = TicketStatus.IN_REVIEW;
     }
@@ -144,5 +152,9 @@ public class Ticket {
         } else {
             this.status = TicketStatus.RETURNED;
         }
+    }
+
+    public void setDueDate(LocalDate dueDate) {
+        this.dueDate = dueDate;
     }
 }

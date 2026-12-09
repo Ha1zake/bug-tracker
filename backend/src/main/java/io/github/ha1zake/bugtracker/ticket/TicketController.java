@@ -87,4 +87,14 @@ public class TicketController {
         return ticketService.listFixAttempts(projectId, ticketId, principal.getName());
     }
 
+    @PostMapping("/{ticketId}/dueDate")
+    public TicketResponse setDueDate(
+            @PathVariable("ticketId") UUID ticketId,
+            @PathVariable("projectId") UUID projectId,
+            @Valid @RequestBody UpdateTicketDueDateRequest request,
+            Principal principal
+    ) {
+        return ticketService.updateDueDate(projectId, ticketId, principal.getName(), request);
+    }
+
 }

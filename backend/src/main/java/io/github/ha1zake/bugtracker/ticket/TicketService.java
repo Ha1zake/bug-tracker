@@ -177,12 +177,31 @@ public class TicketService {
             String email) {
         requireMembership(projectId, email);
 
-        ticketRepository.findForUpdate(projectId, ticketId)
+        ticketRepository.findByIdAndProject_Id(ticketId, projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 
-        return fixAttemptRepository.findFirstByTicket_IdOrderBySubmittedAtDescIdDesc(ticketId).stream()
+        return fixAttemptRepository.findAllByTicket_IdOrderBySubmittedAtDescIdDesc(ticketId).stream()
                 .map(this::toFixAttemptResponse)
                 .toList();
+    }
+
+    @Transactional
+    public TicketResponse updateDueDate(
+            UUID projectId,
+            UUID ticketId,
+            String email,
+            UpdateTicketDueDateRequest request
+    ) {
+        var member = requireMembership(projectId, email);
+        if (member.getRole() != ProjectRole.MANAGER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Только руководитель может изменить срок сдачи");
+        }
+        var ticket = ticketRepository.findForUpdate(projectId, ticketId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        ticket.setDueDate(request.dueDate());
+        return toResponse(ticket);
     }
 
 
@@ -205,7 +224,8 @@ public class TicketService {
                 ticket.getPriority(),
                 ticket.getStatus(),
                 ticket.getCreatedAt(),
-                ticket.getAssignee() == null ? null : ticket.getAssignee().getId()
+                ticket.getAssignee() == null ? null : ticket.getAssignee().getId(),
+                ticket.getDueDate()
         );
     }
 

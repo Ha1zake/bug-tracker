@@ -1,6 +1,7 @@
 package io.github.ha1zake.bugtracker.ticket;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 public record TicketResponse(
@@ -16,7 +17,8 @@ public record TicketResponse(
         TicketPriority priority,
         TicketStatus status,
         Instant createdAt,
-        UUID assigneeId
+        UUID assigneeId,
+        LocalDate dueDate
 
 ) {
 }
