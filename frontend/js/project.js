@@ -90,10 +90,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         const assignee = ticket.assigneeId ? membersById.get(ticket.assigneeId) : null;
         assigneeTd.textContent = assignee ? assignee.displayName : 'Не назначен';
 
-        const createdTd = document.createElement('td');
-        createdTd.textContent = formatShortDate(ticket.createdAt);
+        const dueDateTd = document.createElement('td');
+        dueDateTd.textContent = formatDate(ticket.dueDate);
 
-        tr.append(titleTd, priorityTd, statusTd, assigneeTd, createdTd);
+        tr.append(titleTd, priorityTd, statusTd, assigneeTd, dueDateTd);
         tbody.appendChild(tr);
       });
       document.getElementById('recent-tickets-wrap').hidden = false;

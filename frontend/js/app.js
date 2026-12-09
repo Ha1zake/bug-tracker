@@ -145,3 +145,56 @@ function setupProjectTabs(projectId, activeTab) {
     el.classList.toggle('is-active', key === activeTab);
   });
 }
+
+const ALLOWED_ATTACHMENT_EXTENSIONS = ['png', 'jpg', 'jpeg', 'pdf', 'txt', 'log'];
+const MAX_ATTACHMENT_SIZE = 20 * 1024 * 1024;
+const MAX_ATTACHMENTS_COUNT = 10;
+
+const NOTIFICATION_TYPE_LABELS = {
+  TICKET_CREATED: 'Новый баг-тикет в проекте',
+  TICKET_ASSIGNED: 'Вам назначили задание',
+  FIX_ACCEPTED: 'Исправление принято',
+  FIX_RETURNED: 'Тикет возвращён на доработку',
+  ROLE_CHANGED: 'Ваша роль изменена',
+};
+
+function formatNotificationType(type) {
+  return NOTIFICATION_TYPE_LABELS[type] || type;
+}
+
+function formatDate(isoDate) {
+  if (!isoDate) return 'Не установлен';
+  const parts = String(isoDate).split('-').map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  return date.toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function formatFileSize(bytes) {
+  if (bytes < 1024) return `${bytes} Б`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} КБ`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`;
+}
+
+function validateAttachmentFile(file) {
+  if (!file || file.size === 0) {
+    return 'Файл пустой.';
+  }
+  if (file.size > MAX_ATTACHMENT_SIZE) {
+    return `Файл «${file.name}» превышает лимит 20 МБ.`;
+  }
+  const dot = file.name.lastIndexOf('.');
+  const ext = dot > 0 ? file.name.slice(dot + 1).toLowerCase() : '';
+  if (!ALLOWED_ATTACHMENT_EXTENSIONS.includes(ext)) {
+    return `Недопустимый формат «${file.name}». Разрешены: PNG, JPG, PDF, TXT, LOG.`;
+  }
+  return null;
+}
+
+function isSafeHttpUrl(url) {
+  return /^https?:\/\/\S+$/.test(url);
+}

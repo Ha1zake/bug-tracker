@@ -1,18 +1,9 @@
 async function getCsrfToken() {
-  let response;
-  try {
-    response = await fetch('/api/auth/csrf', {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      credentials: 'same-origin',
-    });
-  } catch (networkError) {
-    throw {
-      status: 0,
-      detail: 'Нет соединения с сервером.',
-      errors: {},
-    };
-  }
+  const response = await fetch('/api/auth/csrf', {
+    method: 'GET',
+    headers: { Accept: 'application/json' },
+    credentials: 'same-origin',
+  });
 
   if (!response.ok) {
     throw {
@@ -116,4 +107,33 @@ async function apiFormPost(path, fields) {
   }
 
   return null;
+}
+
+async function apiUpload(path, formData) {
+  const csrf = await getCsrfToken();
+
+  let response;
+  try {
+    response = await fetch(path, {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        [csrf.headerName]: csrf.token,
+      },
+      body: formData,
+      credentials: 'same-origin',
+    });
+  } catch (networkError) {
+    throw {
+      status: 0,
+      detail: 'Нет соединения с сервером.',
+      errors: {},
+    };
+  }
+
+  if (!response.ok) {
+    throw await parseErrorResponse(response);
+  }
+
+  return response.json();
 }
