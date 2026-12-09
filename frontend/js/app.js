@@ -13,7 +13,14 @@ function getQueryParam(name) {
   return new URLSearchParams(window.location.search).get(name);
 }
 
-async function initAppShell({ activeProjectId = null } = {}) {
+function updateNotificationsBadge(unreadCount) {
+  const badge = document.getElementById('topbar-notif-badge');
+  if (!badge) return;
+  badge.textContent = String(unreadCount);
+  badge.classList.toggle('notif-badge--zero', unreadCount === 0);
+}
+
+async function initAppShell({ activeProjectId = null, activeNav = null } = {}) {
   let user;
   try {
     user = await apiRequest('/api/auth/me');
@@ -42,15 +49,51 @@ async function initAppShell({ activeProjectId = null } = {}) {
     });
   }
 
+  const mainNav = document.querySelector('.sidebar > .sidebar-nav');
+  if (mainNav && !mainNav.querySelector('a[href="notifications.html"]')) {
+    const notifNavLink = document.createElement('a');
+    notifNavLink.href = 'notifications.html';
+    notifNavLink.className = 'sidebar-link';
+    if (activeNav === 'notifications') {
+      notifNavLink.classList.add('is-active');
+    }
+    notifNavLink.textContent = 'Уведомления';
+    mainNav.appendChild(notifNavLink);
+  }
+
+  const topbar = document.querySelector('.topbar');
+  if (topbar && !document.getElementById('topbar-notif-link')) {
+    const notifLink = document.createElement('a');
+    notifLink.id = 'topbar-notif-link';
+    notifLink.href = 'notifications.html';
+    notifLink.className = 'topbar-notif';
+    notifLink.textContent = 'Уведомления ';
+
+    const badge = document.createElement('span');
+    badge.id = 'topbar-notif-badge';
+    badge.className = 'notif-badge notif-badge--zero';
+    badge.textContent = '0';
+
+    notifLink.appendChild(badge);
+    topbar.insertBefore(notifLink, topbar.firstChild);
+  }
+
   let projects = [];
+  let notifications = [];
   try {
-    projects = await apiRequest('/api/projects');
+    [projects, notifications] = await Promise.all([
+      apiRequest('/api/projects'),
+      apiRequest('/api/notifications'),
+    ]);
   } catch (err) {
     if (err.status === 401) {
       window.location.replace('login.html');
       return null;
     }
   }
+
+  const unreadCount = notifications.filter((n) => !n.readAt).length;
+  updateNotificationsBadge(unreadCount);
 
   const sidebarList = document.getElementById('sidebar-projects');
   if (sidebarList) {
@@ -75,7 +118,7 @@ async function initAppShell({ activeProjectId = null } = {}) {
     }
   }
 
-  return { user, projects };
+  return { user, projects, notifications };
 }
 
 const TICKET_STATUS_LABELS = {
