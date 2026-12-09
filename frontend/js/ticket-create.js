@@ -3,9 +3,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   const ctx = await initAppShell({ activeProjectId: projectId });
   if (!ctx) return;
 
+  const { user } = ctx;
   const pageError = document.getElementById('page-error');
   const pageErrorText = document.getElementById('page-error-text');
-  const createView = document.getElementById('create-ticket-view');
+  const createView = document.getElementById('create-view');
 
   if (!projectId) {
     pageErrorText.textContent = 'Не указан идентификатор проекта.';
@@ -13,13 +14,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  const encodedId = encodeURIComponent(projectId);
-  const ticketsUrl = `tickets.html?projectId=${encodedId}`;
-  setupProjectTabs(projectId, 'tickets');
-
+  const idParam = encodeURIComponent(projectId);
   let project;
+
   try {
-    project = await apiRequest(`/api/projects/${encodedId}`);
+    project = await apiRequest(`/api/projects/${idParam}`);
   } catch (err) {
     if (err.status === 401) {
       window.location.replace('login.html');
@@ -31,28 +30,34 @@ document.addEventListener('DOMContentLoaded', async () => {
     return;
   }
 
-  if (project.role !== 'MANAGER' && project.role !== 'TESTER') {
+  if (project.role !== 'TESTER' && project.role !== 'MANAGER') {
     pageErrorText.textContent =
       'Создавать баг-тикеты могут только тестировщик и руководитель проекта.';
     pageError.hidden = false;
     return;
   }
 
-  document.title = `Новый тикет · ${project.name} — Баг-трекер`;
-  const breadcrumbProject = document.getElementById('breadcrumb-project-link');
-  breadcrumbProject.href = `project.html?id=${encodedId}`;
-  breadcrumbProject.textContent = project.name;
+  const ticketsUrl = `tickets.html?projectId=${idParam}`;
+  document.getElementById('breadcrumb-project-link').href = `project.html?id=${idParam}`;
+  document.getElementById('breadcrumb-project-link').textContent = project.name;
   document.getElementById('breadcrumb-tickets-link').href = ticketsUrl;
-  document.getElementById('project-subtitle').textContent =
-    `${project.name} · Автор: ${ctx.user.displayName}`;
   document.getElementById('cancel-link').href = ticketsUrl;
+  document.getElementById('project-name-meta').textContent = project.name;
+  document.getElementById('author-name-meta').textContent = user.displayName;
 
-  createView.hidden = false;
+  renderProjectTabs('project-tabs', project.id, 'tickets');
 
   const form = document.getElementById('create-ticket-form');
   const submitBtn = document.getElementById('submit-btn');
   const errorAlert = document.getElementById('form-error-alert');
   const errorAlertText = document.getElementById('form-error-text');
+
+  const attachmentsInput = document.getElementById('attachments-input');
+  const addAttachmentBtn = document.getElementById('add-attachment-btn');
+  const pendingList = document.getElementById('pending-attachments');
+  const attachmentsError = document.getElementById('error-attachments');
+
+  let selectedFiles = [];
 
   const fieldNames = [
     'title',
@@ -64,26 +69,80 @@ document.addEventListener('DOMContentLoaded', async () => {
     'priority',
   ];
 
-  const fields = Object.fromEntries(
-    fieldNames.map((name) => [name, document.getElementById(name)])
-  );
-  const errorLabels = Object.fromEntries(
-    fieldNames.map((name) => [name, document.getElementById(`error-${name}`)])
-  );
+  function renderPendingFiles() {
+    pendingList.innerHTML = '';
+    selectedFiles.forEach((file, index) => {
+      const item = document.createElement('div');
+      item.className = 'attachment-item';
+
+      const meta = document.createElement('div');
+      meta.className = 'attachment-meta';
+
+      const name = document.createElement('span');
+      name.className = 'attachment-name';
+      name.textContent = file.name;
+
+      const size = document.createElement('span');
+      size.className = 'attachment-size';
+      size.textContent = formatFileSize(file.size);
+
+      meta.append(name, size);
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'btn btn--secondary btn--sm';
+      removeBtn.textContent = 'Удалить';
+      removeBtn.addEventListener('click', () => {
+        selectedFiles.splice(index, 1);
+        attachmentsError.textContent = '';
+        renderPendingFiles();
+      });
+
+      item.append(meta, removeBtn);
+      pendingList.appendChild(item);
+    });
+  }
+
+  addAttachmentBtn.addEventListener('click', () => {
+    attachmentsInput.click();
+  });
+
+  attachmentsInput.addEventListener('change', () => {
+    attachmentsError.textContent = '';
+    const files = Array.from(attachmentsInput.files || []);
+    attachmentsInput.value = '';
+
+    for (const file of files) {
+      if (selectedFiles.length >= MAX_ATTACHMENTS_COUNT) {
+        attachmentsError.textContent = `Максимум ${MAX_ATTACHMENTS_COUNT} файлов.`;
+        break;
+      }
+      const validationMsg = validateAttachmentFile(file);
+      if (validationMsg) {
+        attachmentsError.textContent = validationMsg;
+        continue;
+      }
+      selectedFiles.push(file);
+    }
+
+    renderPendingFiles();
+  });
 
   function clearErrors() {
     errorAlert.hidden = true;
     errorAlertText.textContent = '';
+    attachmentsError.textContent = '';
     fieldNames.forEach((name) => {
-      fields[name].classList.remove('is-invalid');
-      errorLabels[name].textContent = '';
+      document.getElementById(name).classList.remove('is-invalid');
+      document.getElementById(`error-${name}`).textContent = '';
     });
   }
 
-  function setFieldError(name, message) {
-    if (!fields[name]) return;
-    fields[name].classList.add('is-invalid');
-    errorLabels[name].textContent = message;
+  function showFieldError(name, message) {
+    const input = document.getElementById(name);
+    const label = document.getElementById(`error-${name}`);
+    if (input) input.classList.add('is-invalid');
+    if (label) label.textContent = message;
   }
 
   form.addEventListener('submit', async (event) => {
@@ -91,46 +150,66 @@ document.addEventListener('DOMContentLoaded', async () => {
     clearErrors();
 
     const payload = {
-      title: fields.title.value.trim(),
-      description: fields.description.value.trim(),
-      stepsToReproduce: fields.stepsToReproduce.value.trim(),
-      expectedResult: fields.expectedResult.value.trim(),
-      actualResult: fields.actualResult.value.trim(),
-      environment: fields.environment.value.trim(),
-      priority: fields.priority.value,
+      title: document.getElementById('title').value.trim(),
+      description: document.getElementById('description').value.trim(),
+      stepsToReproduce: document.getElementById('stepsToReproduce').value.trim(),
+      expectedResult: document.getElementById('expectedResult').value.trim(),
+      actualResult: document.getElementById('actualResult').value.trim(),
+      environment: document.getElementById('environment').value.trim(),
+      priority: document.getElementById('priority').value,
     };
 
     let isValid = true;
     fieldNames.forEach((name) => {
       if (!payload[name]) {
-        setFieldError(name, 'Обязательное поле');
+        showFieldError(name, 'Обязательное поле');
         isValid = false;
       }
     });
 
     if (payload.title.length > 200) {
-      setFieldError('title', 'Максимум 200 символов');
+      showFieldError('title', 'Максимум 200 символов');
       isValid = false;
     }
 
     if (!isValid) {
       errorAlertText.textContent =
-        'Тикет не создан: заполните все обязательные поля.';
+        'Тикет не создан: заполните все обязательные поля. Введённые данные и вложения сохранены в форме.';
       errorAlert.hidden = false;
       return;
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Создание...';
+    submitBtn.textContent = 'Создание тикета...';
 
     try {
-      const created = await apiRequest(`/api/projects/${encodedId}/tickets`, {
+      const created = await apiRequest(`/api/projects/${idParam}/tickets`, {
         method: 'POST',
         body: JSON.stringify(payload),
       });
-      window.location.replace(
-        `ticket.html?projectId=${encodedId}&ticketId=${encodeURIComponent(created.id)}`
-      );
+
+      const ticketParam = encodeURIComponent(created.id);
+      const failedUploads = [];
+
+      if (selectedFiles.length > 0) {
+        submitBtn.textContent = 'Загрузка вложений...';
+        for (const file of selectedFiles) {
+          const formData = new FormData();
+          formData.append('file', file);
+          try {
+            await apiUpload(
+              `/api/projects/${idParam}/tickets/${ticketParam}/attachments`,
+              formData
+            );
+          } catch (uploadErr) {
+            failedUploads.push(file.name);
+          }
+        }
+      }
+
+      const nextUrl = `ticket.html?projectId=${idParam}&id=${ticketParam}` +
+        (failedUploads.length > 0 ? '&uploadWarn=1' : '');
+      window.location.replace(nextUrl);
     } catch (err) {
       if (err.status === 401) {
         window.location.replace('login.html');
@@ -143,8 +222,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       errorAlert.hidden = false;
 
       if (err.errors) {
-        Object.entries(err.errors).forEach(([field, message]) => {
-          setFieldError(field, message);
+        Object.entries(err.errors).forEach(([field, msg]) => {
+          showFieldError(field, msg);
         });
       }
     } finally {
@@ -152,4 +231,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       submitBtn.textContent = 'Создать тикет';
     }
   });
+
+  createView.hidden = false;
 });

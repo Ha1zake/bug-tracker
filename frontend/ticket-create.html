@@ -166,6 +166,29 @@
                   </div>
                 </div>
 
+                <div class="form-group">
+                  <div class="label-row">
+                    <label class="form-label" for="attachments-input">Вложения</label>
+                    <span class="field-error" id="error-attachments"></span>
+                  </div>
+                  <div id="pending-attachments" class="attachment-list"></div>
+                  <div class="upload-row">
+                    <input
+                      type="file"
+                      id="attachments-input"
+                      accept=".png,.jpg,.jpeg,.pdf,.txt,.log"
+                      multiple
+                      hidden
+                    />
+                    <button type="button" id="add-attachment-btn" class="btn btn--secondary btn--sm">
+                      Прикрепить файл
+                    </button>
+                    <span class="form-hint" style="margin: 0;">
+                      PNG, JPG, PDF, TXT, LOG · до 20 МБ · не более 10 файлов
+                    </span>
+                  </div>
+                </div>
+
                 <div class="form-actions">
                   <button type="submit" id="submit-btn" class="btn btn--primary">
                     Создать тикет
