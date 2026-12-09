@@ -157,4 +157,36 @@ public class Ticket {
     public void setDueDate(LocalDate dueDate) {
         this.dueDate = dueDate;
     }
+
+    public void updateDetails(
+            String title,
+            String description,
+            String stepsToReproduce,
+            String expectedResult,
+            String actualResult,
+            String environment,
+            TicketPriority priority
+    ) {
+        if (title != null) {
+            this.title = title.strip();
+        }
+        if (description != null) {
+            this.description = description;
+        }
+        if (stepsToReproduce != null) {
+            this.stepsToReproduce = stepsToReproduce;
+        }
+        if (expectedResult != null) {
+            this.expectedResult = expectedResult;
+        }
+        if (actualResult != null) {
+            this.actualResult = actualResult;
+        }
+        if (environment != null) {
+            this.environment = environment;
+        }
+        if (priority != null) {
+            this.priority = priority;
+        }
+    }
 }

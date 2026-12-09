@@ -97,4 +97,14 @@ public class TicketController {
         return ticketService.updateDueDate(projectId, ticketId, principal.getName(), request);
     }
 
+    @PatchMapping("/{ticketId}")
+    public TicketResponse update(
+            @PathVariable("projectId") UUID projectId,
+            @PathVariable("ticketId") UUID ticketId,
+            @Valid @RequestBody UpdateTicketRequest request,
+            Principal principal
+    ) {
+        return ticketService.update(projectId, ticketId, principal.getName(), request);
+    }
+
 }

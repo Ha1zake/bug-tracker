@@ -37,11 +37,14 @@ public class TicketService {
     public TicketResponse create(UUID projectId, String email, CreateTicketRequest request) {
         ProjectMembership member = requireMembership(projectId, email);
         ProjectRole role = member.getRole();
+
         if (role != ProjectRole.TESTER && role != ProjectRole.MANAGER) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         }
+
         ticketRepository.lockProjectForTicketChange(projectId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
         Ticket ticket = new Ticket(
                 member.getProject(),
                 member.getUser(),
@@ -53,24 +56,15 @@ public class TicketService {
                 request.environment(),
                 request.priority()
         );
+
         var savedTicket = ticketRepository.save(ticket);
-        var authorId = savedTicket.getAuthor().getId();
 
-        for (var membership : projectMembershipRepository.findAllForProject(projectId)) {
-            var recipient = membership.getUser();
-
-            if (recipient.getId().equals(authorId)) {
-                continue;
-            }
-
-            notificationRepository.save(new Notification(
-                    recipient,
-                    savedTicket.getProject(),
-                    savedTicket,
-                    NotificationType.TICKET_CREATED,
-                    "Новый тикет: " + savedTicket.getTitle()
-            ));
-        }
+        notifyOtherProjectMembers(
+                savedTicket,
+                member.getUser().getId(),
+                NotificationType.TICKET_CREATED,
+                "Новый тикет: " + savedTicket.getTitle()
+        );
 
         return toResponse(savedTicket);
     }
@@ -264,6 +258,72 @@ public class TicketService {
         return toResponse(ticket);
     }
 
+    @Transactional
+    public TicketResponse update(
+            UUID projectId, UUID ticketId, String email, UpdateTicketRequest request
+    ) {
+        var member = requireMembership(projectId, email);
+        var role = member.getRole();
+        if (role != ProjectRole.TESTER && role != ProjectRole.MANAGER) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        String[] textFields = {
+                request.title(),
+                request.description(),
+                request.stepsToReproduce(),
+                request.expectedResult(),
+                request.actualResult(),
+                request.environment()
+        };
+        boolean hasUpdate = request.priority() != null;
+        for (String value : textFields) {
+            if (value == null) {
+                continue;
+            }
+            if (value.isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Переданные текстовые поля не должны быть пустыми");
+            }
+            hasUpdate = true;
+        }
+        if (!hasUpdate) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Передайте хотя бы одно поле для изменения");
+        }
+        ticketRepository.lockProjectForTicketChange(projectId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        var ticket = ticketRepository.findForUpdate(projectId, ticketId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+
+        if (ticket.getStatus() == TicketStatus.CLOSED) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Закрытый тикет нельзя редактировать");
+        }
+
+        var before = toResponse(ticket);
+
+        ticket.updateDetails(
+                request.title(),
+                request.description(),
+                request.stepsToReproduce(),
+                request.expectedResult(),
+                request.actualResult(),
+                request.environment(),
+                request.priority()
+        );
+
+        var updated = toResponse(ticket);
+        if (!before.equals(updated)) {
+            notifyOtherProjectMembers(
+                    ticket, member.getUser().getId(), NotificationType.TICKET_UPDATED,
+                    "Тикет изменён: " + ticket.getTitle()
+            );
+        }
+
+        return updated;
+    }
+
 
     private ProjectMembership requireMembership(UUID projectId, String email) {
         return projectMembershipRepository.findForUser(projectId, email)
@@ -310,4 +370,17 @@ public class TicketService {
                 reviewResponse
         );
     }
+
+    private void notifyOtherProjectMembers(
+            Ticket ticket, UUID actorId, NotificationType type, String message
+    ) {
+        var project = ticket.getProject();
+        for (var membership : projectMembershipRepository.findAllForProject(project.getId())) {
+            var recipient = membership.getUser();
+            if (!recipient.getId().equals(actorId)) {
+                notificationRepository.save(new Notification(recipient, project, ticket, type, message));
+            }
+        }
+    }
+
 }
